@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI 키트 플레이그라운드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 글꼴: 한글 설명 안에 영문 용어와 코드가 계속 섞이므로,
+   한글·영문·고정폭의 획과 비례가 한 벌로 맞는 IBM Plex를 쓴다. */
+:root {
+  --ink: #161616; --ink-2: #4a4a4a; --ink-3: #6b6b6b;
+  --line: #dcdcdc; --soft: #f6f6f6; --accent: #1d4f91;
+  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --mono: "IBM Plex Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font: 400 15px/1.6 var(--sans); color: var(--ink); background: #fff; word-break: keep-all; overflow-wrap: anywhere; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+svg { display: block; flex: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); height: 100%; }
+.side { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+.side__head { padding: 24px 24px 16px; border-bottom: 1px solid var(--line); }
+.side__title { margin: 0 0 16px; font-size: 18px; font-weight: 700; line-height: 1.3; }
+.side__menu { display: none; }
+.search { position: relative; }
+.search span svg { position: absolute; left: 10px; top: 9px; color: var(--ink-3); pointer-events: none; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search button { position: absolute; top: 1px; right: 1px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; background: none; color: var(--ink-2); }
+.search button:hover { color: #000; }
+.search input { width: 100%; height: 38px; padding: 0 38px 0 38px; border: 1px solid #8c8c8c; border-radius: 4px; background: #fff; font-size: 14px; }
+.list { flex: 1; overflow-y: auto; padding: 8px 0 32px; scrollbar-gutter: stable; }
+.list h2 { margin: 20px 24px 6px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; }
+.list h2 span { font-weight: 400; color: var(--ink-3); }
+.list ul { margin: 0; padding: 0; list-style: none; }
+/* 선택 상태는 굵기와 글자 농도로만 나타낸다. 테두리·둥근 모서리·배경 채우기는 쓰지 않는다. */
+.list a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 5px 24px; color: var(--ink-2); text-decoration: none; font-size: 14px; }
+.list a span { font-size: 12px; color: var(--ink-3); }
+.list a:hover { color: #000; text-decoration: underline; text-underline-offset: 3px; }
+.list a:focus-visible { outline-offset: -2px; }
+.list a[aria-current] { color: #000; font-weight: 700; }
+.list a[aria-current] span { color: #000; }
+.list__empty { margin: 24px; color: var(--ink-2); font-size: 14px; }
+
+.main { overflow-y: auto; scrollbar-gutter: stable; }
+.detail { max-width: 1000px; padding: 40px 48px 80px; }
+.detail h1 { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.25; outline: none; }
+.detail__en { margin: 2px 0 0; font-size: 16px; color: var(--ink-3); }
+.detail__desc { max-width: 66ch; margin: 18px 0 8px; font-size: 16px; line-height: 1.75; }
+.detail__use { margin: 0 0 32px; font-size: 14px; color: var(--ink-2); }
+.detail__use b { margin-right: 8px; color: var(--ink); }
+
+.bar { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px 16px; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: 24px; }
+.tabs button { padding: 8px 0; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-2); }
+.tabs button:hover { color: #000; }
+.tabs button[aria-selected="true"] { border-bottom-color: #000; color: #000; font-weight: 700; }
+.tools { display: flex; gap: 6px; padding-bottom: 8px; }
+.tool { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font-size: 13px; }
+.tool:hover { border-color: #6b6b6b; }
+.tool[aria-pressed="true"] { border-color: #000; }
+.stage { border: 1px solid var(--line); border-top: 0; background: var(--soft); }
+.stage iframe { display: block; width: 100%; margin: 0 auto; border: 0; background: #fff; }
+.stage.is-narrow iframe { width: 375px; max-width: 100%; border: solid var(--line); border-width: 0 1px; }
+.code { margin: 0; max-height: 560px; overflow: auto; padding: 20px; border: 1px solid var(--line); border-top: 0; background: var(--soft); font: 13px/1.7 var(--mono); tab-size: 2; }
+.code code { font: inherit; }
+.note { margin: 12px 0 0; font-size: 13px; color: var(--ink-2); }
+.t-key { color: #1d4f91; } .t-str { color: #22653a; } .t-num { color: #8a4b00; } .t-com { color: #686868; }
+
+@media (max-width: 800px) {
+  html, body { height: auto; }
+  .layout { display: block; height: auto; }
+  .side { border-right: 0; }
+  .side__head { padding: 16px 20px; }
+  .side__row { display: flex; justify-content: space-between; align-items: center; }
+  .side__title { margin: 0; }
+  .side__menu { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border: 1px solid #8c8c8c; border-radius: 4px; background: #fff; }
+  .side .search, .side .list { display: none; }
+  .side.is-open .search { display: block; margin-top: 12px; }
+  .side.is-open .list { display: block; border-bottom: 1px solid var(--line); }
+  .list a { padding: 9px 24px; }
+  .main { overflow: visible; }
+  .detail { padding: 28px 20px 56px; }
+  .detail h1 { font-size: 26px; }
+  #narrow { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side" id="side">
+    <div class="side__head">
+      <div class="side__row">
+        <p class="side__title">UI 키트 플레이그라운드</p>
+        <button class="side__menu" id="menu" type="button" aria-expanded="false" aria-controls="list"></button>
+      </div>
+      <div class="search">
+        <span id="searchIcon"></span>
+        <input id="search" type="search" placeholder="이름이나 용도로 찾기" aria-label="컴포넌트 찾기" autocomplete="off">
+        <button id="searchClear" type="button" aria-label="검색어 지우기" hidden></button>
+      </div>
+    </div>
+    <nav class="list" id="list" aria-label="컴포넌트"></nav>
+  </aside>
+  <main class="main" id="main">
+    <div class="detail">
+      <h1 id="name" tabindex="-1"></h1>
+      <p class="detail__en" id="en" lang="en"></p>
+      <p class="detail__desc" id="desc"></p>
+      <p class="detail__use"><b>쓰는 곳</b><span id="use"></span></p>
+      <div class="bar">
+        <div class="tabs" id="tabs" role="tablist" aria-label="미리보기와 소스">
+          <button type="button" role="tab" id="tab-preview" data-tab="preview" aria-controls="panel-preview">미리보기</button>
+          <button type="button" role="tab" id="tab-html" data-tab="html" aria-controls="panel-code">HTML</button>
+          <button type="button" role="tab" id="tab-css" data-tab="css" aria-controls="panel-code">CSS</button>
+          <button type="button" role="tab" id="tab-js" data-tab="js" aria-controls="panel-code">JS</button>
+        </div>
+        <div class="tools">
+          <button class="tool" id="narrow" type="button" aria-pressed="false"></button>
+          <button class="tool" id="reset" type="button"></button>
+          <button class="tool" id="copy" type="button"></button>
+          <button class="tool" id="copyAll" type="button"></button>
+        </div>
+      </div>
+      <div class="stage" id="panel-preview" role="tabpanel" aria-labelledby="tab-preview">
+        <iframe id="frame" title="컴포넌트 미리보기" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+      </div>
+      <pre class="code" id="panel-code" role="tabpanel" tabindex="0" hidden><code id="code"></code></pre>
+      <p class="note" id="note"></p>
+      <div class="sr" id="live" role="status"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+'use strict';
+/* 아이콘: Lucide 1.94.0 (https://lucide.dev, ISC License) */
+const ICONS = {
+  "circle": '<circle cx="12" cy="12" r="10"/>',
+  "circle-dot": '<circle cx="12" cy="12" r="1"/><circle cx="12" cy="12" r="10"/>',
+  "chevron-down": '<path d="m6 9 6 6 6-6"/>',
+  "chevron-right": '<path d="m9 18 6-6-6-6"/>',
+  "chevron-left": '<path d="m15 18-6-6 6-6"/>',
+  "grid-3x3": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/>',
+  "mail": '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
+  "calendar": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
+  "folder": '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  "file-text": '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  "image": '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+  "settings": '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+  "house": '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  "ellipsis": '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  "ellipsis-vertical": '<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>',
+  "menu": '<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>',
+  "x": '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  "list-filter": '<path d="M2 5h20"/><path d="M6 12h12"/><path d="M9 19h6"/>',
+  "search": '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+  "check": '<path d="M20 6 9 17l-5-5"/>',
+  "minus": '<path d="M5 12h14"/>',
+  "plus": '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  "heart": '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+  "message-circle": '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
+  "bookmark": '<path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/>',
+  "download": '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+  "trash-2": '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  "pencil": '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  "copy": '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  "share-2": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>',
+  "bell": '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  "info": '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  "triangle-alert": '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  "circle-alert": '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+  "circle-check": '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
+  "loader-circle": '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
+  "user": '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  "users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+  "eye": '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+  "eye-off": '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+  "link": '<path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/><path d="m9 15 6-6"/>',
+  "panel-left": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
+  "chart-column": '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  "package": '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',
+  "smartphone": '<rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/>',
+  "rotate-ccw": '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  "wifi-off": '<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',
+  "circle-question-mark": '<circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>',
+  "file-code": '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/>'
+};
+/* 크기는 16(작은 표시)·20(기본)·24(강조) 세 가지만 쓰고,
+   크기가 달라도 선 굵기가 화면에서 1.75px로 같게 보이도록 맞춘다. */
+const icon = (name, size = 20) => {
+  if (!ICONS[name]) throw new Error('없는 아이콘: ' + name);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${+(1.75 * 24 / size).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+};
+
+/* ── 여러 컴포넌트가 함께 쓰는 소스 조각 ──
+   문자열을 만들 때만 쓴다. 복사되는 결과에는 모두 풀려 들어가므로 각 소스는 독립적으로 동작한다. */
+const baseCss = (c) => `.${c}, .${c} * { box-sizing: border-box; }
+.${c} { word-break: keep-all; overflow-wrap: anywhere; }
+.${c} svg { display: block; flex: none; }
+.${c} [hidden] { display: none; }
+.${c} :focus-visible { outline: 2px solid #1d4f91; outline-offset: 2px; }`;
+
+const btnCss = (c, primary = '#1d4f91', hover = '#163d70') => `.${c}__btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; margin: 0; padding: 0 16px;
+  border: 1px solid #8c8c8c; border-radius: 4px; background: #fff;
+  color: #161616; font: inherit; font-size: 15px; cursor: pointer;
+}
+.${c}__btn:hover { background: #f1f1f1; }
+.${c}__btn--primary { border-color: ${primary}; background: ${primary}; color: #fff; }
+.${c}__btn--primary:hover { border-color: ${hover}; background: ${hover}; }`;
+
+const menuCss = (c) => `${baseCss(c)}
+.${c} { position: relative; display: inline-block; }
+.${c}__button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 40px; height: 40px; margin: 0; padding: 0 9px;
+  border: 1px solid #8c8c8c; border-radius: 4px; background: #fff;
+  color: #161616; font: inherit; font-size: 15px; cursor: pointer;
+}
+.${c}__button:hover { background: #f1f1f1; }
+.${c}__menu {
+  position: absolute; z-index: 10; top: calc(100% + 6px); left: 0; width: 200px;
+  margin: 0; padding: 6px 0; border: 1px solid #c4c4c4; border-radius: 4px;
+  background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+}
+.${c}__item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px;
+  margin: 0; padding: 0 14px; border: 0; background: none; color: #161616;
+  font: inherit; font-size: 15px; text-align: left; text-decoration: none; cursor: pointer;
+}
+.${c}__item:hover { background: #f1f1f1; }
+.${c}__item--danger { color: #b42318; }`;
+
+const menuJs = (c, extra = '') => `document.querySelectorAll('.${c}').forEach(function (root) {
+  var button = root.querySelector('.${c}__button');
+  var menu = root.querySelector('.${c}__menu');
+
+  function setOpen(open) {
+    menu.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  }
+
+  button.addEventListener('click', function () { setOpen(menu.hidden); });
+  menu.addEventListener('click', function (event) {
+    var item = event.target.closest('.${c}__item');
+    if (!item) return;${extra}
+    setOpen(false);
+    button.focus();
+  });
+  document.addEventListener('click', function (event) {
+    if (!root.contains(event.target)) setOpen(false);
+  });
+  root.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+});`;
+
+const dialogCss = (c, primary, hover) => `${baseCss(c)}
+${btnCss(c, primary, hover)}
+.${c}__dialog {
+  width: min(420px, calc(100% - 32px)); max-width: none; margin: auto; padding: 0;
+  border: 1px solid #c4c4c4; border-radius: 8px; background: #fff; color: #161616;
+}
+.${c}__dialog::backdrop { background: rgba(0, 0, 0, .5); }
+.${c}__body { padding: 24px; }
+.${c}__title { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 18px; font-weight: 700; line-height: 1.4; }
+.${c}__text { margin: 0; font-size: 15px; line-height: 1.65; color: #4a4a4a; }
+.${c}__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }`;
+
+/* dismiss: 바깥을 눌러 닫기 / result: 닫힌 뒤 선택 결과 보여주기 */
+const dialogJs = (c, { dismiss = false, result = '' } = {}) => `document.querySelectorAll('.${c}').forEach(function (root) {
+  var dialog = root.querySelector('.${c}__dialog');
+
+  root.querySelector('.${c}__open').addEventListener('click', function () {
+    dialog.returnValue = '';
+    dialog.showModal();
+  });
+  dialog.querySelectorAll('[data-close]').forEach(function (button) {
+    button.addEventListener('click', function () { dialog.close(button.dataset.close); });
+  });${dismiss ? `
+  dialog.addEventListener('click', function (event) {
+    if (event.target === dialog) dialog.close();
+  });` : ''}${result ? `
+  dialog.addEventListener('close', function () {
+    ${result}
+  });` : ''}
+});`;
+
+/* ── 컴포넌트 데이터 ──
+   { id, en, ko, group, desc, use, tags, html, css, js, height? }  (tags: 검색에만 쓰는 다른 이름)
+   항목을 추가하면 목록·상세·탭에 자동으로 나타난다. js가 없으면 빈 문자열로 둔다. */
+const GROUPS = ['탐색', '입력', '콘텐츠', '상태와 안내', '공통 레이어'];
+const COMPONENTS = [
+
+/* ───────── 탐색 ───────── */
+{
+  id: 'bento-menu', en: 'Bento menu', ko: '벤토 메뉴', group: '탐색', height: 380,
+  desc: '격자 모양 버튼을 누르면 서비스나 앱 목록이 칸칸이 펼쳐지는 메뉴입니다. 서로 동등한 목적지가 여러 개일 때 알맞습니다.',
+  use: '앱 전환기, 사내 서비스 모음',
+  tags: '앱 런처 격자 그리드 grid',
+  html: `<div class="kit-bento">
+  <button class="kit-bento__button" type="button" aria-expanded="false" aria-label="앱 메뉴">${icon('grid-3x3')}</button>
+  <nav class="kit-bento__menu" aria-label="앱" hidden>
+    <a class="kit-bento__item" href="#">${icon('mail', 24)}메일</a>
+    <a class="kit-bento__item" href="#">${icon('calendar', 24)}캘린더</a>
+    <a class="kit-bento__item" href="#">${icon('folder', 24)}드라이브</a>
+    <a class="kit-bento__item" href="#">${icon('file-text', 24)}문서</a>
+    <a class="kit-bento__item" href="#">${icon('image', 24)}사진</a>
+    <a class="kit-bento__item" href="#">${icon('settings', 24)}설정</a>
+  </nav>
+</div>`,
+  css: `${menuCss('kit-bento')}
+.kit-bento__menu { display: grid; grid-template-columns: repeat(3, 1fr); width: 270px; padding: 8px; }
+.kit-bento__item { flex-direction: column; justify-content: center; gap: 8px; min-height: 80px; padding: 8px; font-size: 14px; }`,
+  js: menuJs('kit-bento')
+},
+{
+  id: 'breadcrumb', en: 'Breadcrumb', ko: '브레드크럼', group: '탐색', height: 160,
+  desc: '현재 페이지가 사이트 구조의 어디에 있는지 상위 단계부터 차례로 보여 줍니다. 각 단계는 링크이고 마지막 단계가 현재 위치입니다.',
+  use: '쇼핑몰 분류, 문서 사이트',
+  tags: '경로 위치 빵부스러기 path',
+  html: `<nav class="kit-crumb" aria-label="현재 위치">
+  <ol class="kit-crumb__list">
+    <li><a href="#">홈</a>${icon('chevron-right', 16)}</li>
+    <li><a href="#">주방용품</a>${icon('chevron-right', 16)}</li>
+    <li><a href="#">냄비</a>${icon('chevron-right', 16)}</li>
+    <li aria-current="page">무쇠 냄비 22cm</li>
+  </ol>
+</nav>`,
+  css: `${baseCss('kit-crumb')}
+.kit-crumb__list { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.kit-crumb__list li { display: flex; align-items: center; gap: 4px; color: #6b6b6b; }
+.kit-crumb__list a { color: #1d4f91; text-decoration: none; }
+.kit-crumb__list a:hover { text-decoration: underline; }
+.kit-crumb__list [aria-current] { color: #161616; font-weight: 700; }`,
+  js: ''
+},
+{
+  id: 'doner-menu', en: 'Döner menu', ko: '되네르 메뉴', group: '탐색', height: 300,
+  desc: '아래로 갈수록 짧아지는 세 줄 아이콘으로, 목록을 거르거나 정렬하는 메뉴를 엽니다. 전체 메뉴를 여는 햄버거와 구분해서 씁니다.',
+  use: '상품 정렬, 검색 결과 필터',
+  tags: '도너 필터 정렬 filter sort',
+  html: `<div class="kit-doner">
+  <button class="kit-doner__button" type="button" aria-expanded="false">${icon('list-filter')}<span class="kit-doner__label">추천순</span></button>
+  <div class="kit-doner__menu" role="group" aria-label="정렬 기준" hidden>
+    <button class="kit-doner__item" type="button" aria-pressed="true">추천순${icon('check')}</button>
+    <button class="kit-doner__item" type="button" aria-pressed="false">최신순${icon('check')}</button>
+    <button class="kit-doner__item" type="button" aria-pressed="false">낮은 가격순${icon('check')}</button>
+    <button class="kit-doner__item" type="button" aria-pressed="false">높은 가격순${icon('check')}</button>
+  </div>
+</div>`,
+  css: `${menuCss('kit-doner')}
+.kit-doner__button { padding: 0 14px; }
+.kit-doner__item { justify-content: space-between; }
+.kit-doner__item[aria-pressed="true"] { font-weight: 700; }
+.kit-doner__item[aria-pressed="false"] svg { visibility: hidden; }`,
+  js: menuJs('kit-doner', `
+    menu.querySelectorAll('.kit-doner__item').forEach(function (other) {
+      other.setAttribute('aria-pressed', String(other === item));
+    });
+    root.querySelector('.kit-doner__label').textContent = item.textContent.trim();`)
+},
+{
+  id: 'hamburger-menu', en: 'Hamburger menu', ko: '햄버거 메뉴', group: '탐색', height: 360,
+  desc: '세 줄 아이콘 뒤에 사이트의 주요 메뉴를 접어 둡니다. 화면이 좁을 때 유용하지만 메뉴가 바로 보이지 않으므로, 넓은 화면에서는 펼쳐 두는 편이 낫습니다.',
+  use: '모바일 사이트 머리글',
+  tags: '전체 메뉴 내비게이션 navigation gnb',
+  html: `<header class="kit-burger">
+  <div class="kit-burger__bar">
+    <a class="kit-burger__brand" href="#">한길서점</a>
+    <button class="kit-burger__button" type="button" aria-expanded="false" aria-label="메뉴">
+      <span class="kit-burger__icon-open">${icon('menu', 24)}</span>
+      <span class="kit-burger__icon-close">${icon('x', 24)}</span>
+    </button>
+  </div>
+  <nav class="kit-burger__menu" aria-label="주요 메뉴" hidden>
+    <a class="kit-burger__item" href="#">새로 나온 책</a>
+    <a class="kit-burger__item" href="#">분야별 보기</a>
+    <a class="kit-burger__item" href="#">작가와의 만남</a>
+    <a class="kit-burger__item" href="#">매장 안내</a>
+  </nav>
+</header>`,
+  css: `${baseCss('kit-burger')}
+.kit-burger { width: 100%; max-width: 420px; border: 1px solid #dcdcdc; background: #fff; color: #161616; }
+.kit-burger__bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 8px 8px 16px; }
+.kit-burger__brand { color: inherit; font-weight: 700; text-decoration: none; }
+.kit-burger__button { display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; cursor: pointer; }
+.kit-burger__button:hover { background: #f1f1f1; }
+.kit-burger__button[aria-expanded="false"] .kit-burger__icon-close,
+.kit-burger__button[aria-expanded="true"] .kit-burger__icon-open { display: none; }
+.kit-burger__item { display: block; padding: 12px 16px; border-top: 1px solid #dcdcdc; color: inherit; text-decoration: none; }
+.kit-burger__item:hover { background: #f1f1f1; }`,
+  js: menuJs('kit-burger')
+},
+{
+  id: 'kebab-menu', en: 'Kebab menu', ko: '케밥 메뉴', group: '탐색', height: 280,
+  desc: '세로 점 세 개로, 항목 하나에 딸린 보조 동작을 엽니다. 자주 쓰는 동작은 메뉴에 숨기지 말고 밖에 꺼내 둡니다.',
+  use: '표의 행, 파일 목록',
+  tags: '더보기 점 세개 옵션 more',
+  html: `<div class="kit-kebab">
+  <button class="kit-kebab__button" type="button" aria-expanded="false" aria-label="파일 동작">${icon('ellipsis-vertical')}</button>
+  <div class="kit-kebab__menu" hidden>
+    <button class="kit-kebab__item" type="button">${icon('pencil')}이름 바꾸기</button>
+    <button class="kit-kebab__item" type="button">${icon('copy')}사본 만들기</button>
+    <button class="kit-kebab__item" type="button">${icon('download')}내려받기</button>
+    <button class="kit-kebab__item kit-kebab__item--danger" type="button">${icon('trash-2')}삭제</button>
+  </div>
+</div>`,
+  css: menuCss('kit-kebab'),
+  js: menuJs('kit-kebab')
+},
+{
+  id: 'meatballs-menu', en: 'Meatballs menu', ko: '미트볼 메뉴', group: '탐색', height: 290,
+  desc: '가로 점 세 개로 추가 동작을 엽니다. 역할은 케밥 메뉴와 같고, 카드 머리글처럼 가로로 놓인 영역에 잘 어울립니다.',
+  use: '게시물 머리글, 카드',
+  tags: '더보기 점 세개 옵션 more',
+  html: `<article class="kit-meat">
+  <div>
+    <strong>주간 회의록</strong>
+    <p class="kit-meat__meta">12월 18일 수정</p>
+  </div>
+  <button class="kit-meat__button" type="button" aria-expanded="false" aria-label="주간 회의록 더 보기">${icon('ellipsis')}</button>
+  <div class="kit-meat__menu" hidden>
+    <button class="kit-meat__item" type="button">${icon('share-2')}공유</button>
+    <button class="kit-meat__item" type="button">${icon('link')}링크 복사</button>
+    <button class="kit-meat__item" type="button">${icon('bookmark')}보관</button>
+  </div>
+</article>`,
+  css: `${menuCss('kit-meat')}
+.kit-meat { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 360px; padding: 14px 16px; border: 1px solid #dcdcdc; border-radius: 4px; }
+.kit-meat__meta { margin: 2px 0 0; font-size: 14px; color: #6b6b6b; }
+.kit-meat__button { border-color: transparent; }
+.kit-meat__menu { top: 60px; right: 16px; left: auto; }`,
+  js: menuJs('kit-meat')
+},
+{
+  id: 'pagination', en: 'Pagination', ko: '페이지네이션', group: '탐색', height: 200,
+  desc: '많은 목록을 여러 페이지로 나누고 번호로 이동합니다. 전체 양과 현재 위치를 알 수 있어, 특정 항목을 다시 찾아야 할 때 무한 스크롤보다 유리합니다.',
+  use: '게시판, 검색 결과, 관리자 표',
+  tags: '페이지 번호 페이징 paging',
+  html: `<nav class="kit-page" aria-label="페이지" data-total="12" data-current="1"></nav>
+<template class="kit-page-prev">${icon('chevron-left')}</template>
+<template class="kit-page-next">${icon('chevron-right')}</template>
+<template class="kit-page-gap">${icon('ellipsis', 16)}</template>`,
+  css: `${baseCss('kit-page')}
+.kit-page { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.kit-page button, .kit-page span { display: grid; place-items: center; min-width: 38px; height: 38px; margin: 0; padding: 0 6px; border: 0; background: none; color: #161616; font: inherit; font-size: 15px; }
+.kit-page button { border-radius: 4px; cursor: pointer; }
+.kit-page button:hover { background: #f1f1f1; }
+.kit-page button:disabled { background: none; color: #a3a3a3; cursor: default; }
+.kit-page button[aria-current] { background: #1d4f91; color: #fff; font-weight: 700; }`,
+  js: `document.querySelectorAll('.kit-page').forEach(function (root) {
+  var total = Number(root.dataset.total);
+  var current = Number(root.dataset.current);
+  var prevIcon = document.querySelector('.kit-page-prev');
+  var nextIcon = document.querySelector('.kit-page-next');
+  var gapIcon = document.querySelector('.kit-page-gap');
+
+  function pagesToShow() {
+    // 첫 페이지, 마지막 페이지, 현재 페이지 주변만 남긴다.
+    var start = Math.max(2, Math.min(current - 1, total - 3));
+    var end = Math.min(total - 1, Math.max(current + 1, 4));
+    var pages = [1];
+    if (start > 2) pages.push(null);
+    for (var page = start; page <= end; page++) pages.push(page);
+    if (end < total - 1) pages.push(null);
+    if (total > 1) pages.push(total);
+    return pages;
+  }
+
+  function addButton(content, label, page) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.append(content);
+    button.setAttribute('aria-label', label);
+    button.disabled = page < 1 || page > total;
+    button.addEventListener('click', function () {
+      current = page;
+      render();
+      var active = root.querySelector('[aria-current]');
+      if (active) active.focus();
+      // 여기에서 해당 페이지의 목록을 불러온다.
+    });
+    root.append(button);
+    return button;
+  }
+
+  function render() {
+    root.replaceChildren();
+    addButton(prevIcon.content.cloneNode(true), '이전 페이지', current - 1);
+    pagesToShow().forEach(function (page) {
+      if (page === null) {
+        var gap = document.createElement('span');
+        gap.append(gapIcon.content.cloneNode(true));
+        root.append(gap);
+        return;
+      }
+      var button = addButton(String(page), page + '페이지', page);
+      if (page === current) button.setAttribute('aria-current', 'page');
+    });
+    addButton(nextIcon.content.cloneNode(true), '다음 페이지', current + 1);
+  }
+
+  render();
+});`
+},
+{
+  id: 'sidebar', en: 'Sidebar', ko: '사이드바', group: '탐색', height: 380,
+  desc: '화면 옆에 주요 메뉴를 늘 보여 주는 영역입니다. 접으면 아이콘만 남아 본문을 넓게 쓸 수 있습니다.',
+  use: '관리자 화면, 업무 도구',
+  tags: '사이드 메뉴 내비게이션 lnb navigation',
+  html: `<div class="kit-side">
+  <aside class="kit-side__panel">
+    <button class="kit-side__toggle" type="button" aria-expanded="true" aria-label="사이드바 접기">${icon('panel-left')}</button>
+    <nav aria-label="관리 메뉴">
+      <a href="#" aria-current="page" title="홈">${icon('house')}<span>홈</span></a>
+      <a href="#" title="주문">${icon('package')}<span>주문</span></a>
+      <a href="#" title="고객">${icon('users')}<span>고객</span></a>
+      <a href="#" title="통계">${icon('chart-column')}<span>통계</span></a>
+      <a href="#" title="설정">${icon('settings')}<span>설정</span></a>
+    </nav>
+  </aside>
+  <div class="kit-side__content">
+    <h3>홈</h3>
+    <p>오늘 처리할 주문이 8건 있습니다.</p>
+  </div>
+</div>`,
+  css: `${baseCss('kit-side')}
+.kit-side { display: flex; min-height: 320px; border: 1px solid #dcdcdc; background: #fff; color: #161616; }
+.kit-side__panel { flex: none; width: 190px; border-right: 1px solid #dcdcdc; }
+.kit-side__toggle { display: flex; margin: 0; padding: 16px; border: 0; background: none; color: inherit; cursor: pointer; }
+.kit-side__panel a { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px; color: #4a4a4a; text-decoration: none; white-space: nowrap; }
+.kit-side__panel a:hover { color: #000; text-decoration: underline; }
+.kit-side__panel a[aria-current] { color: #000; font-weight: 700; }
+.kit-side__panel :focus-visible { outline-offset: -2px; }
+.kit-side.is-collapsed .kit-side__panel { width: 53px; }
+.kit-side.is-collapsed .kit-side__panel span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.kit-side__content { flex: 1; min-width: 0; padding: 20px 24px; }
+.kit-side__content h3 { margin: 0 0 8px; font-size: 18px; }
+.kit-side__content p { margin: 0; font-size: 15px; color: #4a4a4a; }`,
+  js: `document.querySelectorAll('.kit-side').forEach(function (root) {
+  var toggle = root.querySelector('.kit-side__toggle');
+  toggle.addEventListener('click', function () {
+    var collapsed = root.classList.toggle('is-collapsed');
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    toggle.setAttribute('aria-label', collapsed ? '사이드바 펼치기' : '사이드바 접기');
+  });
+});`
+},
+{
+  id: 'tab-bar', en: 'Tab bar', ko: '탭 바', group: '탐색', height: 340,
+  desc: '앱 화면 아래에 고정되어 핵심 화면 사이를 바로 오가게 합니다. 항목은 3~5개로 두고 아이콘에 이름을 함께 붙입니다.',
+  use: '모바일 앱의 주요 화면 전환',
+  tags: '하단 탭 내비게이션 tabs navigation',
+  html: `<div class="kit-tabbar">
+  <div class="kit-tabbar__view" role="tabpanel" tabindex="0" aria-label="홈">홈 화면입니다.</div>
+  <div class="kit-tabbar__bar" role="tablist" aria-label="주요 화면">
+    <button type="button" role="tab" aria-selected="true">${icon('house', 24)}홈</button>
+    <button type="button" role="tab" aria-selected="false" tabindex="-1">${icon('search', 24)}검색</button>
+    <button type="button" role="tab" aria-selected="false" tabindex="-1">${icon('heart', 24)}찜</button>
+    <button type="button" role="tab" aria-selected="false" tabindex="-1">${icon('user', 24)}내 정보</button>
+  </div>
+</div>`,
+  css: `${baseCss('kit-tabbar')}
+.kit-tabbar { display: flex; flex-direction: column; width: 100%; max-width: 360px; height: 280px; border: 1px solid #dcdcdc; background: #fff; color: #161616; }
+.kit-tabbar__view { flex: 1; display: grid; place-items: center; color: #4a4a4a; }
+.kit-tabbar__bar { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #dcdcdc; }
+.kit-tabbar__bar button { display: flex; flex-direction: column; align-items: center; gap: 3px; margin: 0; padding: 9px 0 8px; border: 0; background: none; color: #6b6b6b; font: inherit; font-size: 12px; cursor: pointer; }
+.kit-tabbar__bar button:hover { color: #161616; }
+.kit-tabbar__bar button[aria-selected="true"] { color: #1d4f91; font-weight: 700; }
+.kit-tabbar :focus-visible { outline-offset: -3px; }`,
+  js: `document.querySelectorAll('.kit-tabbar').forEach(function (root) {
+  var view = root.querySelector('.kit-tabbar__view');
+  var tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+
+  function select(tab) {
+    tabs.forEach(function (other) {
+      other.setAttribute('aria-selected', String(other === tab));
+      other.tabIndex = other === tab ? 0 : -1;
+    });
+    var name = tab.textContent.trim();
+    view.setAttribute('aria-label', name);
+    view.textContent = name + ' 화면입니다.';
+  }
+
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener('click', function () { select(tab); });
+    tab.addEventListener('keydown', function (event) {
+      var step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      var next = tabs[(index + step + tabs.length) % tabs.length];
+      select(next);
+      next.focus();
+    });
+  });
+});`
+},
+
+/* ───────── 입력 ───────── */
+{
+  id: 'button', en: 'Button', ko: '버튼', group: '입력', height: 220,
+  desc: '누르면 동작이 실행됩니다. 한 화면에서 가장 중요한 동작 하나만 채운 버튼으로 두고, 이름은 "저장"처럼 결과를 알 수 있는 동사로 씁니다.',
+  use: '저장, 제출, 구매, 삭제',
+  tags: '단추 cta',
+  html: `<div class="kit-button">
+  <button class="kit-button__btn kit-button__btn--primary" type="button">저장</button>
+  <button class="kit-button__btn" type="button">미리보기</button>
+  <button class="kit-button__btn" type="button">${icon('download')}내려받기</button>
+  <button class="kit-button__btn kit-button__btn--text" type="button">취소</button>
+  <button class="kit-button__btn kit-button__btn--danger" type="button">삭제</button>
+  <button class="kit-button__btn" type="button" disabled>사용할 수 없음</button>
+</div>`,
+  css: `${baseCss('kit-button')}
+.kit-button { display: flex; flex-wrap: wrap; gap: 10px; }
+${btnCss('kit-button')}
+.kit-button__btn--text { border-color: transparent; background: none; color: #1d4f91; }
+.kit-button__btn--danger { border-color: #b42318; color: #b42318; }
+.kit-button__btn:disabled { border-color: #dcdcdc; background: #f1f1f1; color: #767676; cursor: not-allowed; }`,
+  js: ''
+},
+{
+  id: 'checkbox', en: 'Checkbox', ko: '체크박스', group: '입력', height: 260,
+  desc: '여러 항목을 서로 독립적으로 고릅니다. 일부만 선택되면 "전체 선택"은 중간 상태로 표시됩니다.',
+  use: '약관 동의, 다중 필터, 목록 일괄 선택',
+  tags: '체크 박스 다중 선택 동의 check',
+  html: `<fieldset class="kit-check">
+  <legend>받을 소식</legend>
+  <label><span class="kit-check__box"><input class="kit-check__all" type="checkbox">${icon('check', 16)}${icon('minus', 16)}</span>전체 선택</label>
+  <div class="kit-check__items">
+    <label><span class="kit-check__box"><input type="checkbox" name="news" value="order" checked>${icon('check', 16)}${icon('minus', 16)}</span>주문과 배송</label>
+    <label><span class="kit-check__box"><input type="checkbox" name="news" value="event">${icon('check', 16)}${icon('minus', 16)}</span>할인 행사</label>
+    <label><span class="kit-check__box"><input type="checkbox" name="news" value="stock">${icon('check', 16)}${icon('minus', 16)}</span>재입고</label>
+  </div>
+</fieldset>`,
+  css: `${baseCss('kit-check')}
+.kit-check { margin: 0; padding: 0; border: 0; color: #161616; }
+.kit-check legend { margin-bottom: 8px; padding: 0; font-weight: 700; }
+.kit-check label { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
+.kit-check__box { position: relative; flex: none; width: 20px; height: 20px; }
+.kit-check input { display: block; width: 20px; height: 20px; margin: 0; border: 1px solid #767676; border-radius: 4px; background: #fff; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.kit-check input:checked, .kit-check input:indeterminate { border-color: #1d4f91; background: #1d4f91; }
+.kit-check__box svg { position: absolute; top: 2px; left: 2px; color: #fff; visibility: hidden; pointer-events: none; }
+.kit-check input:checked:not(:indeterminate) + svg, .kit-check input:indeterminate + svg + svg { visibility: visible; }
+.kit-check__items { padding-left: 28px; }`,
+  js: `document.querySelectorAll('.kit-check').forEach(function (root) {
+  var all = root.querySelector('.kit-check__all');
+  var items = Array.from(root.querySelectorAll('.kit-check__items input'));
+
+  function sync() {
+    var count = items.filter(function (item) { return item.checked; }).length;
+    all.checked = count === items.length;
+    all.indeterminate = count > 0 && count < items.length;
+  }
+
+  all.addEventListener('change', function () {
+    items.forEach(function (item) { item.checked = all.checked; });
+    sync();
+  });
+  items.forEach(function (item) { item.addEventListener('change', sync); });
+  sync();
+});`
+},
+{
+  id: 'dropdown', en: 'Dropdown', ko: '드롭다운', group: '입력', height: 330,
+  desc: '닫힌 상태에서는 선택한 값만 보이고, 누르면 목록에서 하나를 고릅니다. 선택지가 네 개 이하라면 라디오 버튼이 한눈에 비교하기 쉽습니다.',
+  use: '지역 선택, 배송 요청 사항',
+  tags: '셀렉트 선택 상자 콤보박스 select combobox listbox',
+  html: `<div class="kit-drop">
+  <span class="kit-drop__label" id="kit-drop-label">배송 요청 사항</span>
+  <button class="kit-drop__button" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="kit-drop-list" aria-labelledby="kit-drop-label kit-drop-value">
+    <span class="kit-drop__value" id="kit-drop-value">선택하세요</span>${icon('chevron-down')}
+  </button>
+  <ul class="kit-drop__list" id="kit-drop-list" role="listbox" aria-labelledby="kit-drop-label" hidden>
+    <li id="kit-drop-1" role="option" aria-selected="false" data-value="door">문 앞에 두기</li>
+    <li id="kit-drop-2" role="option" aria-selected="false" data-value="office">경비실에 맡기기</li>
+    <li id="kit-drop-3" role="option" aria-selected="false" data-value="box">택배함에 넣기</li>
+    <li id="kit-drop-4" role="option" aria-selected="false" data-value="call">도착 전에 전화하기</li>
+  </ul>
+  <input type="hidden" name="delivery">
+</div>`,
+  css: `${baseCss('kit-drop')}
+.kit-drop { position: relative; width: 100%; max-width: 300px; color: #161616; }
+.kit-drop__label { display: block; margin-bottom: 6px; font-weight: 700; }
+.kit-drop__button { display: flex; justify-content: space-between; align-items: center; width: 100%; height: 44px; margin: 0; padding: 0 12px; border: 1px solid #8c8c8c; border-radius: 4px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.kit-drop__list { position: absolute; z-index: 10; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 4px 0; border: 1px solid #c4c4c4; border-radius: 4px; background: #fff; list-style: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+.kit-drop__list li { padding: 9px 12px; cursor: pointer; }
+.kit-drop__list li.is-active { background: #ececec; }
+.kit-drop__list li[aria-selected="true"] { color: #1d4f91; font-weight: 700; }`,
+  js: `document.querySelectorAll('.kit-drop').forEach(function (root) {
+  var button = root.querySelector('.kit-drop__button');
+  var value = root.querySelector('.kit-drop__value');
+  var list = root.querySelector('.kit-drop__list');
+  var input = root.querySelector('input[type="hidden"]');
+  var options = Array.from(list.children);
+  var active = 0;
+
+  function setActive(index) {
+    active = (index + options.length) % options.length;
+    options.forEach(function (option, i) { option.classList.toggle('is-active', i === active); });
+    button.setAttribute('aria-activedescendant', options[active].id);
+  }
+  function setOpen(open) {
+    list.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    if (open) setActive(active);
+    else button.removeAttribute('aria-activedescendant');
+  }
+  function choose(index) {
+    active = index;
+    options.forEach(function (option, i) { option.setAttribute('aria-selected', String(i === index)); });
+    value.textContent = options[index].textContent;
+    input.value = options[index].dataset.value;
+    setOpen(false);
+  }
+
+  button.addEventListener('click', function () { setOpen(list.hidden); });
+  button.addEventListener('keydown', function (event) {
+    var step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (step) {
+      event.preventDefault();
+      if (list.hidden) setOpen(true);
+      else setActive(active + step);
+    } else if ((event.key === 'Enter' || event.key === ' ') && !list.hidden) {
+      event.preventDefault();
+      choose(active);
+    } else if (event.key === 'Escape' || event.key === 'Tab') {
+      setOpen(false);
+    }
+  });
+  options.forEach(function (option, index) {
+    option.addEventListener('mouseenter', function () { setActive(index); });
+    option.addEventListener('click', function () { choose(index); button.focus(); });
+  });
+  document.addEventListener('click', function (event) {
+    if (!root.contains(event.target)) setOpen(false);
+  });
+});`
+},
+{
+  id: 'form', en: 'Form', ko: '폼', group: '입력', height: 480,
+  desc: '관련 있는 입력 항목을 묶어 한 번에 제출합니다. 오류는 해당 항목 바로 아래에 고치는 방법과 함께 보여 주고, 첫 오류로 초점을 옮깁니다.',
+  use: '회원가입, 문의, 결제 정보',
+  tags: '양식 입력 폼 유효성 검사 validation',
+  html: `<form class="kit-form" novalidate>
+  <label class="kit-form__field">
+    <span>이름</span>
+    <input name="name" autocomplete="name" required data-error="이름을 입력하세요.">
+    <em role="alert" hidden></em>
+  </label>
+  <label class="kit-form__field">
+    <span>이메일</span>
+    <input name="email" type="email" autocomplete="email" required data-error="name@example.com 형식으로 입력하세요.">
+    <em role="alert" hidden></em>
+  </label>
+  <label class="kit-form__field">
+    <span>문의 내용</span>
+    <textarea name="message" rows="3" required data-error="문의 내용을 입력하세요."></textarea>
+    <em role="alert" hidden></em>
+  </label>
+  <button class="kit-form__btn kit-form__btn--primary" type="submit">문의 보내기</button>
+  <p class="kit-form__done" role="status"></p>
+</form>`,
+  css: `${baseCss('kit-form')}
+.kit-form { width: 100%; max-width: 400px; color: #161616; }
+.kit-form__field { display: block; margin-bottom: 16px; }
+.kit-form__field span { display: block; margin-bottom: 6px; font-weight: 700; }
+.kit-form__field input, .kit-form__field textarea { display: block; width: 100%; min-height: 44px; margin: 0; padding: 9px 12px; border: 1px solid #8c8c8c; border-radius: 4px; background: #fff; color: inherit; font: inherit; resize: vertical; }
+.kit-form__field [aria-invalid="true"] { border-color: #b42318; }
+.kit-form__field em { margin-top: 4px; color: #b42318; font-size: 14px; font-style: normal; }
+.kit-form__field em:not([hidden]) { display: block; }
+${btnCss('kit-form')}
+.kit-form__done { margin: 12px 0 0; font-size: 15px; }`,
+  js: `document.querySelectorAll('.kit-form').forEach(function (form) {
+  var fields = Array.from(form.querySelectorAll('[data-error]'));
+  var done = form.querySelector('.kit-form__done');
+
+  function check(field) {
+    var valid = field.validity.valid && field.value.trim() !== '';
+    var error = field.parentElement.querySelector('em');
+    field.setAttribute('aria-invalid', String(!valid));
+    error.textContent = valid ? '' : field.dataset.error;
+    error.hidden = valid;
+    return valid;
+  }
+
+  fields.forEach(function (field) {
+    // 오류가 난 항목만 입력하는 동안 다시 확인한다.
+    field.addEventListener('input', function () {
+      if (field.getAttribute('aria-invalid') === 'true') check(field);
+    });
+  });
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var invalid = fields.filter(function (field) { return !check(field); });
+    done.textContent = '';
+    if (invalid.length) {
+      invalid[0].focus();
+      return;
+    }
+    // 여기에서 new FormData(form)을 서버로 보낸다.
+    form.reset();
+    done.textContent = '입력 내용을 확인했습니다.';
+  });
+});`
+},
+{
+  id: 'input-field', en: 'Input field', ko: '입력 필드', group: '입력', height: 330,
+  desc: '글자나 숫자를 직접 입력하는 칸입니다. 입력을 시작하면 사라지는 안내 문구에 기대지 말고, 이름표를 항상 보이게 둡니다.',
+  use: '이름, 비밀번호, 주소',
+  tags: '인풋 텍스트 필드 비밀번호 text password',
+  html: `<div class="kit-input">
+  <label for="kit-input-nick">별명</label>
+  <input id="kit-input-nick" type="text" maxlength="12" aria-describedby="kit-input-nick-help">
+  <p id="kit-input-nick-help">12자까지 쓸 수 있습니다.</p>
+</div>
+<div class="kit-input">
+  <label for="kit-input-pw">비밀번호</label>
+  <div class="kit-input__box">
+    <input id="kit-input-pw" type="password" autocomplete="new-password" aria-describedby="kit-input-pw-help">
+    <button class="kit-input__eye" type="button" aria-pressed="false" aria-label="비밀번호 표시">
+      <span class="kit-input__show">${icon('eye')}</span><span class="kit-input__hide">${icon('eye-off')}</span>
+    </button>
+  </div>
+  <p id="kit-input-pw-help">8자 이상 입력하세요.</p>
+</div>`,
+  css: `${baseCss('kit-input')}
+.kit-input { width: 100%; max-width: 340px; margin-bottom: 20px; color: #161616; }
+.kit-input label { display: block; margin-bottom: 6px; font-weight: 700; }
+.kit-input input { display: block; width: 100%; height: 44px; margin: 0; padding: 0 12px; border: 1px solid #8c8c8c; border-radius: 4px; background: #fff; color: inherit; font: inherit; }
+.kit-input p { margin: 6px 0 0; font-size: 14px; color: #6b6b6b; }
+.kit-input__box { position: relative; }
+.kit-input__box input { padding-right: 48px; }
+.kit-input__eye { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; background: none; color: #4a4a4a; cursor: pointer; }
+.kit-input__eye[aria-pressed="false"] .kit-input__hide,
+.kit-input__eye[aria-pressed="true"] .kit-input__show { display: none; }`,
+  js: `document.querySelectorAll('.kit-input__eye').forEach(function (button) {
+  var input = button.parentElement.querySelector('input');
+  button.addEventListener('click', function () {
+    var show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.setAttribute('aria-pressed', String(show));
+  });
+});`
+},
+{
+  id: 'picker', en: 'Picker', ko: '피커', group: '입력', height: 480,
+  desc: '정해진 범위에서 날짜나 시간을 고르게 해 형식 오류를 막습니다. 생년월일처럼 먼 날짜는 직접 입력하는 편이 빠릅니다.',
+  use: '예약일, 배송일, 일정 등록',
+  tags: '날짜 선택 달력 캘린더 date calendar',
+  html: `<div class="kit-picker">
+  <span class="kit-picker__label">방문 날짜</span>
+  <button class="kit-picker__button" type="button" aria-expanded="false">${icon('calendar')}<span class="kit-picker__value">날짜 선택</span></button>
+  <div class="kit-picker__panel" role="group" aria-label="날짜 선택" hidden>
+    <div class="kit-picker__head">
+      <button class="kit-picker__prev" type="button" aria-label="이전 달">${icon('chevron-left')}</button>
+      <strong class="kit-picker__month" aria-live="polite"></strong>
+      <button class="kit-picker__next" type="button" aria-label="다음 달">${icon('chevron-right')}</button>
+    </div>
+    <div class="kit-picker__week" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+    <div class="kit-picker__days"></div>
+  </div>
+  <input type="hidden" name="date">
+</div>`,
+  css: `${baseCss('kit-picker')}
+.kit-picker { position: relative; width: 300px; max-width: 100%; color: #161616; }
+.kit-picker button { margin: 0; color: inherit; font: inherit; cursor: pointer; }
+.kit-picker__label { display: block; margin-bottom: 6px; font-weight: 700; }
+.kit-picker__button { display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 12px; border: 1px solid #8c8c8c; border-radius: 4px; background: #fff; }
+.kit-picker__panel { position: absolute; z-index: 10; top: calc(100% + 4px); left: 0; width: 100%; padding: 10px; border: 1px solid #c4c4c4; border-radius: 4px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+.kit-picker__head { display: flex; justify-content: space-between; align-items: center; }
+.kit-picker__head button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; background: none; }
+.kit-picker__week, .kit-picker__days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 14px; }
+.kit-picker__week { padding: 6px 0; color: #6b6b6b; }
+.kit-picker__days button { height: 38px; padding: 0; border: 0; border-radius: 4px; background: none; }
+.kit-picker__days button:hover { background: #ececec; }
+.kit-picker__days button[aria-current="date"] { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.kit-picker__days button[aria-pressed="true"] { background: #1d4f91; color: #fff; }`,
+  js: `document.querySelectorAll('.kit-picker').forEach(function (root) {
+  var button = root.querySelector('.kit-picker__button');
+  var panel = root.querySelector('.kit-picker__panel');
+  var days = root.querySelector('.kit-picker__days');
+  var today = new Date();
+  var shown = new Date(today.getFullYear(), today.getMonth(), 1);
+  var selected = null;
+
+  function setOpen(open) {
+    panel.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  }
+  function same(a, b) { return a && b && a.toDateString() === b.toDateString(); }
+
+  function render() {
+    var year = shown.getFullYear();
+    var month = shown.getMonth();
+    var last = new Date(year, month + 1, 0).getDate();
+    root.querySelector('.kit-picker__month').textContent = year + '년 ' + (month + 1) + '월';
+    days.replaceChildren();
+    for (var n = 1; n <= last; n++) addDay(new Date(year, month, n));
+    days.firstElementChild.style.gridColumnStart = shown.getDay() + 1;
+  }
+  function addDay(date) {
+    var day = document.createElement('button');
+    day.type = 'button';
+    day.textContent = date.getDate();
+    day.setAttribute('aria-label', date.toLocaleDateString('ko-KR', { dateStyle: 'full' }));
+    day.setAttribute('aria-pressed', String(Boolean(same(date, selected))));
+    if (same(date, today)) day.setAttribute('aria-current', 'date');
+    day.addEventListener('click', function () {
+      selected = date;
+      root.querySelector('.kit-picker__value').textContent = date.toLocaleDateString('ko-KR', { dateStyle: 'long' });
+      root.querySelector('input').value = [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, '0'),
+        String(date.getDate()).padStart(2, '0')
+      ].join('-');
+      render();
+      setOpen(false);
+      button.focus();
+    });
+    days.append(day);
+  }
+  function move(step) {
+    shown = new Date(shown.getFullYear(), shown.getMonth() + step, 1);
+    render();
+  }
+
+  button.addEventListener('click', function () { setOpen(panel.hidden); });
+  root.querySelector('.kit-picker__prev').addEventListener('click', function () { move(-1); });
+  root.querySelector('.kit-picker__next').addEventListener('click', function () { move(1); });
+  // 날짜를 누르면 버튼이 다시 그려지므로 composedPath로 안쪽 클릭인지 확인한다.
+  document.addEventListener('click', function (event) {
+    if (!event.composedPath().includes(root)) setOpen(false);
+  });
+  root.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !panel.hidden) { setOpen(false); button.focus(); }
+  });
+  render();
+});`
+},
+{
+  id: 'radio-button', en: 'Radio button', ko: '라디오 버튼', group: '입력', height: 240,
+  desc: '여러 선택지 가운데 하나만 고릅니다. 모든 선택지가 펼쳐져 있어 차이를 비교하고 고르기 좋습니다.',
+  use: '결제 수단, 배송 방법, 설문',
+  tags: '단일 선택 하나 선택',
+  html: `<fieldset class="kit-radio">
+  <legend>배송 방법</legend>
+  <label><i class="kit-radio__mark"><input type="radio" name="kit-radio" value="standard" checked>${icon('circle')}${icon('circle-dot')}</i><span><b>일반 배송</b>2~3일, 무료</span></label>
+  <label><i class="kit-radio__mark"><input type="radio" name="kit-radio" value="fast">${icon('circle')}${icon('circle-dot')}</i><span><b>빠른 배송</b>내일 도착, 3,000원</span></label>
+  <label><i class="kit-radio__mark"><input type="radio" name="kit-radio" value="store">${icon('circle')}${icon('circle-dot')}</i><span><b>매장에서 받기</b>오늘 오후 5시부터, 무료</span></label>
+</fieldset>`,
+  css: `${baseCss('kit-radio')}
+.kit-radio { margin: 0; padding: 0; border: 0; color: #161616; }
+.kit-radio legend { margin-bottom: 8px; padding: 0; font-weight: 700; }
+.kit-radio label { display: flex; align-items: center; gap: 10px; min-height: 42px; cursor: pointer; }
+.kit-radio__mark { position: relative; flex: none; width: 20px; height: 20px; }
+.kit-radio input { display: block; width: 20px; height: 20px; margin: 0; border-radius: 4px; background: none; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.kit-radio__mark svg { position: absolute; top: 0; left: 0; color: #767676; pointer-events: none; }
+.kit-radio__mark svg + svg { color: #1d4f91; visibility: hidden; }
+.kit-radio__mark svg + svg circle[r="1"] { stroke-width: 6; } /* 작은 점을 선택 표시로 알아보게 키운다. */
+.kit-radio input:checked ~ svg { visibility: hidden; }
+.kit-radio input:checked ~ svg + svg { visibility: visible; }
+.kit-radio span { color: #4a4a4a; }
+.kit-radio b { margin-right: 10px; color: #161616; font-weight: 500; }`,
+  js: ''
+},
+{
+  id: 'search-field', en: 'Search field', ko: '검색 필드', group: '입력', height: 440,
+  desc: '찾을 말을 입력해 원하는 내용으로 바로 이동합니다. 입력 중에 후보를 보여 주면 정확한 이름을 몰라도 찾을 수 있습니다.',
+  use: '상품 검색, 도움말 검색',
+  tags: '서치 찾기 자동완성 autocomplete',
+  html: `<form class="kit-search" role="search">
+  <div class="kit-search__box">
+    ${icon('search')}
+    <input type="text" name="q" aria-label="도서 검색" placeholder="책 제목 (예: 채소, 빵)" autocomplete="off">
+    <button type="button" aria-label="검색어 지우기" hidden>${icon('x')}</button>
+  </div>
+  <ul class="kit-search__list" hidden></ul>
+  <p class="kit-search__status" role="status"></p>
+</form>`,
+  css: `${baseCss('kit-search')}
+.kit-search { width: 100%; max-width: 400px; color: #161616; }
+.kit-search__box { position: relative; }
+.kit-search__box > svg { position: absolute; top: 12px; left: 12px; color: #6b6b6b; pointer-events: none; }
+.kit-search__box input { display: block; width: 100%; height: 44px; margin: 0; padding: 0 44px; border: 1px solid #8c8c8c; border-radius: 4px; background: #fff; color: inherit; font: inherit; }
+.kit-search__box button { position: absolute; top: 2px; right: 2px; width: 40px; height: 40px; margin: 0; padding: 10px; border: 0; background: none; color: #4a4a4a; cursor: pointer; }
+.kit-search__list { margin: 4px 0 0; padding: 4px 0; border: 1px solid #c4c4c4; border-radius: 4px; list-style: none; }
+.kit-search__list button { display: block; width: 100%; margin: 0; padding: 9px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.kit-search__list button:hover { background: #f1f1f1; }
+.kit-search__status { margin: 8px 0 0; font-size: 14px; color: #4a4a4a; }`,
+  js: `document.querySelectorAll('.kit-search').forEach(function (form) {
+  // 실제 사이트에서는 이 배열 대신 검색 결과를 사용한다.
+  var titles = ['채소 기르기 첫걸음', '채소 요리 백 가지', '동네 산책 지도', '집에서 굽는 빵', '빵과 커피의 역사', '작은 집 정리법'];
+  var input = form.querySelector('input');
+  var clear = form.querySelector('.kit-search__box button');
+  var list = form.querySelector('.kit-search__list');
+  var status = form.querySelector('.kit-search__status');
+
+  // 띄어쓰기와 대소문자가 달라도 찾는다.
+  function simplify(text) { return text.normalize('NFC').toLowerCase().split(' ').join(''); }
+
+  function update() {
+    var query = simplify(input.value);
+    var found = titles.filter(function (title) { return simplify(title).includes(query); });
+    clear.hidden = input.value === '';
+    list.replaceChildren();
+    found.forEach(function (title) {
+      var row = document.createElement('li');
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = title;
+      button.addEventListener('click', function () {
+        input.focus();
+        input.value = title;
+        clear.hidden = false;
+        list.hidden = true;
+        status.textContent = '"' + title + '"을(를) 골랐습니다.';
+      });
+      row.append(button);
+      list.append(row);
+    });
+    list.hidden = found.length === 0;
+    status.textContent = !query ? '전체 ' + titles.length + '권입니다.' : found.length ? found.length + '권을 찾았습니다.' : '일치하는 책이 없습니다.';
+  }
+
+  input.addEventListener('focus', update); // 비어 있으면 전체 목록을 보여 준다.
+  input.addEventListener('input', update);
+  list.addEventListener('mousedown', function (event) { event.preventDefault(); });
+  form.addEventListener('focusout', function (event) {
+    if (!form.contains(event.relatedTarget)) list.hidden = true;
+  });
+  form.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') list.hidden = true;
+  });
+  clear.addEventListener('click', function () {
+    input.value = '';
+    input.focus();
+    update();
+  });
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    update();
+  });
+});`
+},
+{
+  id: 'slider', en: 'Slider', ko: '슬라이더', group: '입력', height: 240,
+  desc: '손잡이를 끌어 범위 안의 값을 고릅니다. 정확한 숫자보다 대략의 정도가 중요할 때 알맞고, 현재 값은 글자로도 보여 줍니다.',
+  use: '음량, 밝기, 가격대 필터',
+  tags: '범위 조절 range',
+  html: `<div class="kit-slider">
+  <label for="kit-slider-volume">음량</label>
+  <output for="kit-slider-volume"></output>
+  <input id="kit-slider-volume" type="range" min="0" max="100" value="40" data-unit="%">
+</div>
+<div class="kit-slider">
+  <label for="kit-slider-price">최대 가격</label>
+  <output for="kit-slider-price"></output>
+  <input id="kit-slider-price" type="range" min="10000" max="200000" step="10000" value="80000" data-unit="원">
+</div>`,
+  css: `${baseCss('kit-slider')}
+.kit-slider { display: grid; grid-template-columns: 1fr auto; gap: 6px; width: 100%; max-width: 380px; margin-bottom: 24px; color: #161616; }
+.kit-slider label { font-weight: 700; }
+.kit-slider output { font-variant-numeric: tabular-nums; }
+.kit-slider input { grid-column: 1 / -1; width: 100%; height: 24px; margin: 0; accent-color: #1d4f91; cursor: pointer; }`,
+  js: `document.querySelectorAll('.kit-slider').forEach(function (root) {
+  var input = root.querySelector('input');
+  var output = root.querySelector('output');
+  function update() {
+    var text = Number(input.value).toLocaleString('ko-KR') + input.dataset.unit;
+    output.textContent = text;
+    input.setAttribute('aria-valuetext', text);
+  }
+  input.addEventListener('input', update);
+  update();
+});`
+},
+{
+  id: 'stepper', en: 'Stepper', ko: '스테퍼', group: '입력', height: 200,
+  desc: '빼기와 더하기 버튼으로 값을 한 단계씩 바꿉니다. 1~10 정도의 작은 수에 알맞고, 한계에 닿으면 버튼을 막습니다.',
+  use: '장바구니 수량, 예약 인원',
+  tags: '수량 증감 숫자 counter number',
+  html: `<div class="kit-stepper" role="group" aria-label="수량">
+  <button type="button" data-step="-1" aria-label="하나 빼기">${icon('minus')}</button>
+  <input type="number" name="quantity" min="1" max="10" value="1" aria-label="수량">
+  <button type="button" data-step="1" aria-label="하나 더하기">${icon('plus')}</button>
+</div>`,
+  css: `${baseCss('kit-stepper')}
+.kit-stepper { display: inline-flex; border: 1px solid #8c8c8c; border-radius: 4px; background: #fff; color: #161616; }
+.kit-stepper button { display: grid; place-items: center; width: 44px; height: 42px; margin: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.kit-stepper button:hover { background: #f1f1f1; }
+.kit-stepper button:disabled { background: none; color: #a3a3a3; cursor: not-allowed; }
+.kit-stepper input { width: 56px; height: 42px; margin: 0; padding: 0; border: solid #dcdcdc; border-width: 0 1px; border-radius: 0; background: none; color: inherit; font: inherit; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+.kit-stepper input::-webkit-inner-spin-button, .kit-stepper input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }`,
+  js: `document.querySelectorAll('.kit-stepper').forEach(function (root) {
+  var input = root.querySelector('input');
+  var buttons = root.querySelectorAll('button');
+  var min = Number(input.min);
+  var max = Number(input.max);
+
+  function set(value) {
+    var next = Math.min(max, Math.max(min, Math.round(value) || min));
+    input.value = next;
+    buttons[0].disabled = next === min;
+    buttons[1].disabled = next === max;
+  }
+
+  buttons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      set(Number(input.value) + Number(button.dataset.step));
+    });
+  });
+  input.addEventListener('change', function () { set(Number(input.value)); });
+  set(Number(input.value));
+});`
+},
+{
+  id: 'toggle', en: 'Toggle', ko: '토글', group: '입력', height: 240,
+  desc: '설정을 켜거나 끄며, 누르는 즉시 적용됩니다. 저장 버튼을 눌러야 반영되는 화면이라면 체크박스를 씁니다.',
+  use: '알림 설정, 화면 설정',
+  tags: '스위치 켜기 끄기 switch',
+  html: `<div class="kit-toggle">
+  <span id="kit-toggle-push">주문 알림</span>
+  <button type="button" role="switch" aria-checked="true" aria-labelledby="kit-toggle-push"><i></i></button>
+</div>
+<div class="kit-toggle">
+  <span id="kit-toggle-night">밤에도 알림 받기</span>
+  <button type="button" role="switch" aria-checked="false" aria-labelledby="kit-toggle-night"><i></i></button>
+</div>`,
+  css: `${baseCss('kit-toggle')}
+.kit-toggle { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 360px; padding: 14px 0; border-bottom: 1px solid #dcdcdc; color: #161616; }
+.kit-toggle button { display: flex; width: 44px; height: 24px; margin: 0; padding: 3px; border: 0; border-radius: 6px; background: #767676; cursor: pointer; }
+.kit-toggle button[aria-checked="true"] { justify-content: flex-end; background: #1d4f91; }
+.kit-toggle i { display: block; width: 18px; height: 18px; border-radius: 4px; background: #fff; }`,
+  js: `document.querySelectorAll('.kit-toggle [role="switch"]').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var on = button.getAttribute('aria-checked') !== 'true';
+    button.setAttribute('aria-checked', String(on));
+    // 여기에서 바뀐 설정을 저장한다.
+  });
+});`
+},
+
+/* ───────── 콘텐츠 ───────── */
+{
+  id: 'accordion', en: 'Accordion', ko: '아코디언', group: '콘텐츠', height: 420,
+  desc: '제목 줄을 누르면 바로 아래에 내용이 펼쳐집니다. 이 예제는 하나를 펼치면 나머지가 접히며, 펼치기 전후의 너비가 같습니다.',
+  use: '자주 묻는 질문, 상품 상세, 설정',
+  tags: '펼치기 접기 faq collapse',
+  html: `<div class="kit-acc">
+  <h3 class="kit-acc__title"><button type="button" aria-expanded="true" aria-controls="kit-acc-1">결제는 어떻게 하나요?${icon('chevron-down')}</button></h3>
+  <div class="kit-acc__panel" id="kit-acc-1"><p>신용카드, 계좌 이체, 휴대전화 결제를 쓸 수 있습니다. 결제 수단은 주문 화면에서 고릅니다.</p></div>
+  <h3 class="kit-acc__title"><button type="button" aria-expanded="false" aria-controls="kit-acc-2">배송은 얼마나 걸리나요?${icon('chevron-down')}</button></h3>
+  <div class="kit-acc__panel" id="kit-acc-2" hidden><p>결제한 날부터 영업일 기준 2~3일 안에 도착합니다.</p></div>
+  <h3 class="kit-acc__title"><button type="button" aria-expanded="false" aria-controls="kit-acc-3">교환이나 반품을 하고 싶어요.${icon('chevron-down')}</button></h3>
+  <div class="kit-acc__panel" id="kit-acc-3" hidden><p>받은 날부터 7일 안에 주문 내역에서 신청하세요. 사용한 상품은 교환할 수 없습니다.</p></div>
+</div>`,
+  css: `${baseCss('kit-acc')}
+.kit-acc { width: 100%; max-width: 600px; border: 1px solid #c4c4c4; background: #fff; color: #161616; }
+.kit-acc__title { margin: 0; font: inherit; }
+.kit-acc__title:not(:first-child) { border-top: 1px solid #c4c4c4; }
+.kit-acc__title button { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; min-height: 52px; margin: 0; padding: 12px 16px; border: 0; border-radius: 0; background: #f6f6f6; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.kit-acc__title button:hover { background: #ececec; }
+.kit-acc__title button:focus-visible { outline-offset: -2px; }
+.kit-acc__title button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.kit-acc__panel { width: 100%; padding: 16px; border-top: 1px solid #dcdcdc; }
+.kit-acc__panel p { margin: 0; line-height: 1.7; color: #333; }`,
+  js: `document.querySelectorAll('.kit-acc').forEach(function (root) {
+  var buttons = Array.from(root.querySelectorAll('.kit-acc__title button'));
+
+  function setOpen(button, open) {
+    button.setAttribute('aria-expanded', String(open));
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+  }
+
+  buttons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var open = button.getAttribute('aria-expanded') !== 'true';
+      buttons.forEach(function (other) { setOpen(other, other === button && open); });
+    });
+  });
+});`
+},
+{
+  id: 'card', en: 'Card', ko: '카드', group: '콘텐츠', height: 320,
+  desc: '하나의 대상에 관한 정보와 동작을 네모난 영역에 묶습니다. 여러 장을 나란히 놓을 때는 정보의 순서를 똑같이 맞춰 비교하기 쉽게 합니다.',
+  use: '강좌 목록, 상품 목록, 숙소 검색',
+  tags: '목록 상품 tile',
+  html: `<div class="kit-cards">
+  <article class="kit-card">
+    <h3><a href="#">손으로 빚는 그릇</a></h3>
+    <p>물레 없이 접시와 컵을 하나씩 만듭니다.</p>
+    <dl><div><dt>일정</dt><dd>토요일 오전 10시</dd></div><div><dt>수강료</dt><dd>45,000원</dd></div></dl>
+  </article>
+  <article class="kit-card">
+    <h3><a href="#">처음 하는 목공</a></h3>
+    <p>톱과 대패를 익히고 작은 선반을 완성합니다.</p>
+    <dl><div><dt>일정</dt><dd>일요일 오후 2시</dd></div><div><dt>수강료</dt><dd>60,000원</dd></div></dl>
+  </article>
+</div>`,
+  css: `.kit-cards, .kit-cards * { box-sizing: border-box; }
+.kit-cards { word-break: keep-all; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; max-width: 640px; color: #161616; }
+.kit-card { position: relative; padding: 20px; border: 1px solid #c4c4c4; border-radius: 4px; background: #fff; }
+.kit-card:hover { border-color: #6b6b6b; }
+.kit-card h3 { margin: 0 0 6px; font-size: 18px; line-height: 1.4; }
+.kit-card a { color: inherit; text-decoration: none; }
+.kit-card a::after { content: ""; position: absolute; inset: 0; }
+.kit-card a:hover { text-decoration: underline; }
+.kit-card a:focus-visible { outline: none; }
+.kit-card a:focus-visible::after { outline: 2px solid #1d4f91; outline-offset: 2px; }
+.kit-card p { margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: #4a4a4a; }
+.kit-card dl { margin: 0; font-size: 14px; }
+.kit-card dl div { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px solid #dcdcdc; }
+.kit-card dt { color: #6b6b6b; }
+.kit-card dd { margin: 0; }`,
+  js: ''
+},
+{
+  id: 'carousel', en: 'Carousel', ko: '캐러셀', group: '콘텐츠', height: 300,
+  desc: '같은 자리에서 여러 내용을 옆으로 넘겨 봅니다. 뒤쪽 내용은 놓치기 쉬우므로 꼭 봐야 할 정보는 넣지 않고, 자동으로 넘기지 않습니다.',
+  use: '상품 사진, 이용 후기',
+  tags: '슬라이드 배너 넘기기 slide swiper',
+  html: `<section class="kit-car" aria-roledescription="캐러셀" aria-label="이용 후기">
+  <div class="kit-car__track" tabindex="0">
+    <figure><blockquote>설명서가 쉬워서 혼자 30분 만에 조립했어요.</blockquote><figcaption>책장을 산 고객</figcaption></figure>
+    <figure><blockquote>생각보다 작지만 좁은 방에는 딱 맞습니다.</blockquote><figcaption>책상을 산 고객</figcaption></figure>
+    <figure><blockquote>나사가 하나 모자랐는데 다음 날 바로 보내 줬어요.</blockquote><figcaption>의자를 산 고객</figcaption></figure>
+  </div>
+  <div class="kit-car__nav">
+    <button type="button" data-step="-1" aria-label="이전 후기">${icon('chevron-left')}</button>
+    <span aria-live="polite"></span>
+    <button type="button" data-step="1" aria-label="다음 후기">${icon('chevron-right')}</button>
+  </div>
+</section>`,
+  css: `${baseCss('kit-car')}
+.kit-car { width: 100%; max-width: 480px; border: 1px solid #c4c4c4; border-radius: 4px; background: #fff; color: #161616; }
+.kit-car__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.kit-car__track::-webkit-scrollbar { display: none; }
+.kit-car figure { flex: 0 0 100%; min-height: 150px; margin: 0; padding: 24px; scroll-snap-align: start; }
+.kit-car blockquote { margin: 0 0 12px; padding: 0; border: 0; font-size: 19px; line-height: 1.6; }
+.kit-car figcaption { font-size: 14px; color: #6b6b6b; }
+.kit-car__nav { display: flex; justify-content: space-between; align-items: center; padding: 6px; border-top: 1px solid #dcdcdc; font-size: 14px; }
+.kit-car__nav button { display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; cursor: pointer; }
+.kit-car__nav button:hover { background: #f1f1f1; }
+.kit-car__nav button:disabled { background: none; color: #a3a3a3; cursor: default; }`,
+  js: `document.querySelectorAll('.kit-car').forEach(function (root) {
+  var track = root.querySelector('.kit-car__track');
+  var status = root.querySelector('.kit-car__nav span');
+  var buttons = root.querySelectorAll('.kit-car__nav button');
+  var total = track.children.length;
+
+  function current() { return Math.round(track.scrollLeft / track.clientWidth); }
+  function update() {
+    var index = current();
+    status.textContent = total + '개 중 ' + (index + 1) + '번째';
+    buttons[0].disabled = index === 0;
+    buttons[1].disabled = index === total - 1;
+  }
+
+  buttons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      track.scrollLeft = (current() + Number(button.dataset.step)) * track.clientWidth;
+    });
+  });
+  track.addEventListener('scroll', update);
+  update();
+});`
+},
+{
+  id: 'comment', en: 'Comment', ko: '댓글', group: '콘텐츠', height: 440,
+  desc: '콘텐츠에 대한 의견을 쓴 순서대로 보여 줍니다. 누가 언제 썼는지를 함께 표시하고, 입력 칸을 목록 가까이에 둡니다.',
+  use: '블로그, 문서 검토, 커뮤니티',
+  tags: '코멘트 답글 의견 reply',
+  html: `<section class="kit-comment" aria-label="댓글">
+  <ol class="kit-comment__list">
+    <li><strong>민서</strong><time>어제</time><p>3번 사진의 위치가 어디인가요?</p></li>
+    <li><strong>글쓴이</strong><time>오늘</time><p>동쪽 입구에서 5분쯤 걸으면 나오는 다리 위입니다.</p></li>
+  </ol>
+  <form>
+    <label for="kit-comment-text">댓글 쓰기</label>
+    <textarea id="kit-comment-text" rows="2" required></textarea>
+    <button class="kit-comment__btn kit-comment__btn--primary" type="submit">등록</button>
+  </form>
+</section>`,
+  css: `${baseCss('kit-comment')}
+.kit-comment { width: 100%; max-width: 520px; color: #161616; }
+.kit-comment__list { margin: 0 0 20px; padding: 0; list-style: none; }
+.kit-comment__list li { padding: 14px 0; border-bottom: 1px solid #dcdcdc; }
+.kit-comment time { margin-left: 8px; font-size: 14px; color: #6b6b6b; }
+.kit-comment p { margin: 4px 0 0; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-line; }
+.kit-comment label { display: block; margin-bottom: 6px; font-weight: 700; }
+.kit-comment textarea { display: block; width: 100%; margin: 0 0 8px; padding: 10px 12px; border: 1px solid #8c8c8c; border-radius: 4px; background: #fff; color: inherit; font: inherit; resize: vertical; }
+${btnCss('kit-comment')}`,
+  js: `document.querySelectorAll('.kit-comment').forEach(function (root) {
+  var form = root.querySelector('form');
+  var input = root.querySelector('textarea');
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var text = input.value.trim();
+    if (!text) return;
+    var item = document.createElement('li');
+    var name = document.createElement('strong');
+    var time = document.createElement('time');
+    var body = document.createElement('p');
+    name.textContent = '나';
+    time.textContent = '방금';
+    body.textContent = text; // 입력값은 HTML이 아니라 글자로만 넣는다.
+    item.append(name, time, body);
+    root.querySelector('.kit-comment__list').append(item);
+    form.reset();
+    input.focus();
+  });
+});`
+},
+{
+  id: 'feed', en: 'Feed', ko: '피드', group: '콘텐츠', height: 480,
+  desc: '새로운 소식을 시간순으로 이어서 보여 줍니다. 이 예제는 버튼을 눌러 다음 소식을 불러오므로, 사용자가 페이지 끝에도 닿을 수 있습니다.',
+  use: '팀 소식, 활동 기록, 소셜 서비스',
+  tags: '타임라인 소식 목록 timeline',
+  html: `<section class="kit-feed" aria-label="동네 소식">
+  <div class="kit-feed__list">
+    <article><h3>도서관</h3><time>10분 전</time><p>이번 주 토요일은 밤 9시까지 문을 엽니다.</p><button type="button" aria-pressed="false" aria-label="좋아요">${icon('heart')}<span>12</span></button></article>
+    <article><h3>주민센터</h3><time>1시간 전</time><p>재활용품 수거일이 목요일로 바뀌었습니다.</p><button type="button" aria-pressed="false" aria-label="좋아요">${icon('heart')}<span>8</span></button></article>
+  </div>
+  <template>
+    <article><h3>수영장</h3><time>어제</time><p>1월 강습 신청을 받고 있습니다.</p><button type="button" aria-pressed="false" aria-label="좋아요">${icon('heart')}<span>5</span></button></article>
+    <article><h3>시장 상인회</h3><time>2일 전</time><p>주차장 공사가 끝나 다시 이용할 수 있습니다.</p><button type="button" aria-pressed="false" aria-label="좋아요">${icon('heart')}<span>21</span></button></article>
+  </template>
+  <button class="kit-feed__btn kit-feed__more" type="button">이전 소식 보기</button>
+</section>`,
+  css: `${baseCss('kit-feed')}
+.kit-feed { width: 100%; max-width: 520px; color: #161616; }
+.kit-feed article { padding: 16px 0; border-bottom: 1px solid #dcdcdc; }
+.kit-feed h3 { display: inline; margin: 0; font-size: 16px; }
+.kit-feed time { margin-left: 8px; font-size: 14px; color: #6b6b6b; }
+.kit-feed p { margin: 6px 0 8px; line-height: 1.65; }
+.kit-feed article button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin: 0; padding: 0; border: 0; background: none; color: #4a4a4a; font: inherit; font-size: 14px; cursor: pointer; }
+.kit-feed article button[aria-pressed="true"] { color: #1d4f91; font-weight: 700; }
+.kit-feed article button[aria-pressed="true"] svg { fill: currentColor; }
+${btnCss('kit-feed')}
+.kit-feed__more { width: 100%; margin-top: 16px; }`,
+  js: `document.querySelectorAll('.kit-feed').forEach(function (root) {
+  var list = root.querySelector('.kit-feed__list');
+  var more = root.querySelector('.kit-feed__more');
+
+  list.addEventListener('click', function (event) {
+    var like = event.target.closest('button');
+    if (!like) return;
+    var on = like.getAttribute('aria-pressed') !== 'true';
+    var count = like.querySelector('span');
+    like.setAttribute('aria-pressed', String(on));
+    count.textContent = Number(count.textContent) + (on ? 1 : -1);
+  });
+  more.addEventListener('click', function () {
+    // 실제 사이트에서는 서버에서 다음 목록을 받아 붙인다.
+    var next = root.querySelector('template').content.cloneNode(true);
+    var first = next.querySelector('button');
+    list.append(next);
+    more.hidden = true;
+    first.focus();
+  });
+});`
+},
+{
+  id: 'icon', en: 'Icon', ko: '아이콘', group: '콘텐츠', height: 260,
+  desc: '동작이나 대상을 작은 그림으로 나타냅니다. 뜻이 모호한 아이콘에는 글자를 함께 쓰고, 아이콘만 있는 버튼에는 화면 낭독기가 읽을 이름을 넣습니다.',
+  use: '도구 모음, 메뉴, 상태 표시',
+  tags: '그림 기호 lucide svg',
+  html: `<ul class="kit-icons">
+  <li>${icon('house', 24)}홈</li>
+  <li>${icon('search', 24)}검색</li>
+  <li>${icon('bell', 24)}알림</li>
+  <li>${icon('calendar', 24)}일정</li>
+  <li>${icon('download', 24)}내려받기</li>
+  <li>${icon('pencil', 24)}편집</li>
+  <li>${icon('trash-2', 24)}삭제</li>
+  <li>${icon('settings', 24)}설정</li>
+</ul>`,
+  css: `.kit-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 24px 8px; max-width: 480px; margin: 0; padding: 0; list-style: none; color: #161616; font-size: 14px; }
+.kit-icons li { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.kit-icons svg { display: block; }`,
+  js: ''
+},
+{
+  id: 'tag', en: 'Tag', ko: '태그', group: '콘텐츠', height: 260,
+  desc: '짧은 낱말로 콘텐츠를 분류합니다. 읽기만 하는 태그와 지울 수 있는 태그는 모양으로 구분하고, 색은 상태를 나타낼 때만 씁니다.',
+  use: '글 분류, 적용한 필터, 처리 상태',
+  tags: '칩 배지 뱃지 라벨 chip badge label',
+  html: `<div class="kit-tags">
+  <span class="kit-tag">${icon('pencil', 16)}초안</span>
+  <span class="kit-tag kit-tag--ok">${icon('circle-check', 16)}승인</span>
+  <span class="kit-tag kit-tag--warn">${icon('triangle-alert', 16)}확인 필요</span>
+  <span class="kit-tag kit-tag--bad">${icon('circle-alert', 16)}반려</span>
+</div>
+<div class="kit-tags" role="group" aria-label="적용한 필터">
+  <span class="kit-tag kit-tag--line">서울<button type="button" aria-label="서울 필터 지우기">${icon('x', 16)}</button></span>
+  <span class="kit-tag kit-tag--line">주말<button type="button" aria-label="주말 필터 지우기">${icon('x', 16)}</button></span>
+  <span class="kit-tag kit-tag--line">무료<button type="button" aria-label="무료 필터 지우기">${icon('x', 16)}</button></span>
+</div>`,
+  css: `${baseCss('kit-tags')}
+.kit-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.kit-tag { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border: 1px solid transparent; border-radius: 4px; background: #ececec; color: #333; font-size: 14px; }
+.kit-tag--ok { background: #e6f2ea; color: #1b5a32; }
+.kit-tag--warn { background: #fbf0d9; color: #6f4600; }
+.kit-tag--bad { background: #fbe9e7; color: #9b1c12; }
+.kit-tag--line { padding-right: 2px; border-color: #8c8c8c; background: #fff; color: #161616; }
+.kit-tag button { display: grid; place-items: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 2px; background: none; color: inherit; cursor: pointer; }
+.kit-tag button:hover { background: #ececec; }`,
+  js: `document.querySelectorAll('.kit-tag button').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var tag = button.parentElement;
+    var near = tag.nextElementSibling || tag.previousElementSibling;
+    tag.remove();
+    if (near) near.querySelector('button').focus();
+  });
+});`
+},
+
+/* ───────── 상태와 안내 ───────── */
+{
+  id: 'loader', en: 'Loader', ko: '로더', group: '상태와 안내', height: 240,
+  desc: '작업이 진행 중이며 잠시 기다려야 한다는 것을 알립니다. 무엇을 기다리는지 글로 적고, 남은 양을 알 수 있다면 진행률 표시를 씁니다.',
+  use: '목록 불러오기, 저장 중 버튼',
+  tags: '로딩 스피너 loading spinner',
+  html: `<div class="kit-loader">
+  <p class="kit-loader__status" role="status">${icon('loader-circle', 24)}주문 내역을 불러오는 중입니다.</p>
+  <button class="kit-loader__btn kit-loader__btn--primary" type="button">
+    <span class="kit-loader__spin" hidden>${icon('loader-circle')}</span><span class="kit-loader__label">저장</span>
+  </button>
+</div>`,
+  css: `${baseCss('kit-loader')}
+.kit-loader { color: #161616; }
+.kit-loader__status { display: flex; align-items: center; gap: 10px; margin: 0 0 24px; }
+.kit-loader__status svg { color: #1d4f91; }
+/* 회전은 장식이 아니라 "진행 중"이라는 상태를 나타낸다. */
+.kit-loader__status svg, .kit-loader__spin svg { animation: kit-loader-spin 1s linear infinite; }
+@keyframes kit-loader-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .kit-loader__status svg, .kit-loader__spin svg { animation: none; }
+}
+${btnCss('kit-loader')}
+.kit-loader__btn[aria-disabled="true"] { cursor: progress; }`,
+  js: `document.querySelectorAll('.kit-loader__btn').forEach(function (button) {
+  var spin = button.querySelector('.kit-loader__spin');
+  var label = button.querySelector('.kit-loader__label');
+
+  function setBusy(busy) {
+    button.setAttribute('aria-disabled', String(busy));
+    spin.hidden = !busy;
+    label.textContent = busy ? '저장 중' : '저장';
+  }
+
+  button.addEventListener('click', function () {
+    if (button.getAttribute('aria-disabled') === 'true') return;
+    setBusy(true);
+    // 실제 사이트에서는 요청이 끝났을 때 setBusy(false)를 부른다.
+    setTimeout(function () { setBusy(false); }, 2000);
+  });
+});`
+},
+{
+  id: 'modal', en: 'Modal', ko: '모달', group: '상태와 안내', height: 420,
+  desc: '현재 화면 위에 창을 띄우고, 닫을 때까지 뒤쪽 조작을 막습니다. 흐름을 끊으므로 짧고 집중이 필요한 일에만 씁니다.',
+  use: '간단한 편집, 로그인, 상세 보기',
+  tags: '팝업 다이얼로그 대화상자 popup dialog',
+  html: `<div class="kit-modal">
+  <p>폴더 이름: <strong class="kit-modal__name">여름 여행</strong></p>
+  <button class="kit-modal__btn kit-modal__open" type="button">이름 바꾸기</button>
+  <dialog class="kit-modal__dialog" aria-labelledby="kit-modal-title">
+    <form class="kit-modal__body">
+      <h2 class="kit-modal__title" id="kit-modal-title">폴더 이름 바꾸기</h2>
+      <label>새 이름<input type="text" required maxlength="30"></label>
+      <div class="kit-modal__actions">
+        <button class="kit-modal__btn" type="button" data-close>취소</button>
+        <button class="kit-modal__btn kit-modal__btn--primary" type="submit">저장</button>
+      </div>
+    </form>
+  </dialog>
+</div>`,
+  css: `${dialogCss('kit-modal')}
+.kit-modal label { display: block; font-size: 15px; }
+.kit-modal input { display: block; width: 100%; height: 44px; margin: 6px 0 0; padding: 0 12px; border: 1px solid #8c8c8c; border-radius: 4px; background: #fff; color: inherit; font: inherit; }`,
+  js: `document.querySelectorAll('.kit-modal').forEach(function (root) {
+  var dialog = root.querySelector('dialog');
+  var form = root.querySelector('form');
+  var input = root.querySelector('input');
+  var name = root.querySelector('.kit-modal__name');
+
+  root.querySelector('.kit-modal__open').addEventListener('click', function () {
+    input.value = name.textContent;
+    dialog.showModal();
+    input.select();
+  });
+  root.querySelector('[data-close]').addEventListener('click', function () { dialog.close(); });
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (!input.value.trim()) return;
+    name.textContent = input.value.trim();
+    dialog.close();
+  });
+});`
+},
+{
+  id: 'notification', en: 'Notification', ko: '알림 센터', group: '상태와 안내', height: 380,
+  desc: '새 소식이 있음을 숫자로 알리고, 누르면 목록을 보여 줍니다. 지금 당장 반응하지 않아도 되는 소식을 모아 두는 곳입니다.',
+  use: '댓글 알림, 주문 상태 변경',
+  tags: '알림 배지 종 bell',
+  html: `<div class="kit-noti">
+  <button class="kit-noti__button" type="button" aria-expanded="false" aria-label="알림, 읽지 않음 2개">${icon('bell')}<span class="kit-noti__count">2</span></button>
+  <section class="kit-noti__menu" aria-label="알림" hidden>
+    <header><strong>알림</strong><button class="kit-noti__read" type="button">모두 읽음으로 표시</button></header>
+    <ul>
+      <li class="is-new"><a href="#">주문한 상품이 출발했습니다.</a><span>5분 전, 읽지 않음</span></li>
+      <li class="is-new"><a href="#">민서 님이 댓글을 남겼습니다.</a><span>1시간 전, 읽지 않음</span></li>
+      <li><a href="#">12월 영수증이 준비됐습니다.</a><span>어제</span></li>
+    </ul>
+  </section>
+</div>`,
+  css: `${menuCss('kit-noti')}
+.kit-noti__count { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 4px; background: #b42318; color: #fff; font-size: 13px; font-weight: 700; }
+.kit-noti__menu { width: min(320px, calc(100vw - 48px)); padding: 0; color: #161616; }
+.kit-noti header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #dcdcdc; }
+.kit-noti__read { margin: 0; padding: 4px 0; border: 0; background: none; color: #1d4f91; font: inherit; font-size: 14px; cursor: pointer; }
+.kit-noti__read:disabled { color: #767676; cursor: default; }
+.kit-noti ul { margin: 0; padding: 0; list-style: none; }
+.kit-noti li { padding: 11px 14px; }
+.kit-noti li + li { border-top: 1px solid #ececec; }
+.kit-noti li a { display: block; color: inherit; font-size: 15px; text-decoration: none; }
+.kit-noti li a:hover { text-decoration: underline; }
+.kit-noti li.is-new a { font-weight: 700; }
+.kit-noti li span { font-size: 13px; color: #6b6b6b; }`,
+  js: `${menuJs('kit-noti')}
+document.querySelectorAll('.kit-noti__read').forEach(function (read) {
+  var root = read.closest('.kit-noti');
+  read.addEventListener('click', function () {
+    root.querySelectorAll('.is-new').forEach(function (item) {
+      item.classList.remove('is-new');
+      var meta = item.querySelector('span');
+      meta.textContent = meta.textContent.replace(', 읽지 않음', '');
+    });
+    root.querySelector('.kit-noti__count').hidden = true;
+    root.querySelector('.kit-noti__button').setAttribute('aria-label', '알림');
+    read.disabled = true;
+  });
+});`
+},
+{
+  id: 'progress-bar', en: 'Progress bar', ko: '진행률 표시', group: '상태와 안내', height: 220,
+  desc: '작업이 얼마나 끝났는지 길이와 숫자로 보여 줍니다. 전체 양을 알 때 쓰고, 알 수 없다면 로더를 씁니다.',
+  use: '파일 올리기, 설치, 단계별 신청',
+  tags: '프로그레스 바 진행률 진행 막대 로딩 loading',
+  html: `<div class="kit-progress">
+  <div class="kit-progress__head"><span class="kit-progress__label" id="kit-progress-label">사진 20장 올리기</span><span class="kit-progress__value">0%</span></div>
+  <div class="kit-progress__track" role="progressbar" aria-labelledby="kit-progress-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
+  <button class="kit-progress__btn" type="button">올리기 시작</button>
+</div>`,
+  css: `${baseCss('kit-progress')}
+.kit-progress { width: 100%; max-width: 420px; color: #161616; }
+.kit-progress__head { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.kit-progress__label { font-weight: 700; }
+.kit-progress__value { font-variant-numeric: tabular-nums; }
+.kit-progress__track { height: 10px; margin-bottom: 20px; border-radius: 2px; background: #dcdcdc; overflow: hidden; }
+.kit-progress__track div { width: 0; height: 100%; background: #1d4f91; }
+${btnCss('kit-progress')}
+.kit-progress__btn:disabled { color: #767676; cursor: default; }`,
+  js: `document.querySelectorAll('.kit-progress').forEach(function (root) {
+  var track = root.querySelector('.kit-progress__track');
+  var button = root.querySelector('button');
+
+  function set(percent) {
+    track.setAttribute('aria-valuenow', percent);
+    track.firstElementChild.style.width = percent + '%';
+    root.querySelector('.kit-progress__value').textContent = percent + '%';
+  }
+
+  button.addEventListener('click', function () {
+    var percent = 0;
+    button.disabled = true;
+    button.textContent = '올리는 중';
+    set(0);
+    // 실제 사이트에서는 타이머 대신 전송된 양으로 set()을 부른다.
+    var timer = setInterval(function () {
+      percent += 5;
+      set(percent);
+      if (percent < 100) return;
+      clearInterval(timer);
+      button.disabled = false;
+      button.textContent = '다시 올리기';
+    }, 120);
+  });
+});`
+},
+{
+  id: 'tooltip', en: 'Tooltip', ko: '툴팁', group: '상태와 안내', height: 220,
+  desc: '요소에 마우스를 올리거나 초점을 두면 짧은 설명이 나타납니다. 터치 화면에서는 보기 어려우므로 꼭 필요한 안내는 본문에 적습니다.',
+  use: '아이콘 버튼 설명, 용어 풀이',
+  tags: '말풍선 도움말 설명 hint',
+  html: `<div class="kit-tips">
+  <span class="kit-tip">
+    <button type="button" aria-label="보관" aria-describedby="kit-tip-1">${icon('bookmark')}</button>
+    <span class="kit-tip__text" id="kit-tip-1" role="tooltip" hidden>나중에 볼 글에 추가합니다</span>
+  </span>
+  <span class="kit-tip">
+    <button type="button" aria-label="공유" aria-describedby="kit-tip-2">${icon('share-2')}</button>
+    <span class="kit-tip__text" id="kit-tip-2" role="tooltip" hidden>링크를 만들어 공유합니다</span>
+  </span>
+</div>`,
+  css: `${baseCss('kit-tips')}
+.kit-tips { display: flex; gap: 8px; }
+.kit-tip { position: relative; display: inline-block; }
+.kit-tip button { display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0; border: 1px solid #8c8c8c; border-radius: 4px; background: #fff; color: #161616; cursor: pointer; }
+.kit-tip__text { position: absolute; z-index: 10; top: calc(100% + 6px); left: 0; padding: 6px 10px; border-radius: 4px; background: #161616; color: #fff; font-size: 14px; line-height: 1.5; white-space: nowrap; }`,
+  js: `document.querySelectorAll('.kit-tip').forEach(function (root) {
+  var text = root.querySelector('.kit-tip__text');
+  function show() { text.hidden = false; }
+  function hide() { text.hidden = true; }
+  root.addEventListener('mouseenter', show);
+  root.addEventListener('mouseleave', hide);
+  root.addEventListener('focusin', show);
+  root.addEventListener('focusout', hide);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') hide();
+  });
+});`
+},
+
+/* ───────── 공통 레이어 ───────── */
+{
+  id: 'alert-dialog', en: 'Alert dialog', ko: '경고', group: '공통 레이어', height: 420,
+  desc: '되돌릴 수 없는 일을 하기 전에 결과를 분명히 알립니다. 바깥을 눌러도 닫히지 않고, 안전한 선택인 취소에 먼저 초점이 갑니다.',
+  use: '계정 삭제, 자료 영구 삭제',
+  tags: '경고창 팝업 모달 얼럿 alert popup modal',
+  html: `<div class="kit-alert">
+  <button class="kit-alert__btn kit-alert__open" type="button">계정 삭제</button>
+  <p class="kit-alert__result" role="status"></p>
+  <dialog class="kit-alert__dialog" role="alertdialog" aria-labelledby="kit-alert-title" aria-describedby="kit-alert-text">
+    <div class="kit-alert__body">
+      <h2 class="kit-alert__title" id="kit-alert-title">${icon('triangle-alert', 24)}계정을 삭제할까요?</h2>
+      <p class="kit-alert__text" id="kit-alert-text">저장한 글 32개와 사진이 모두 지워지며 되돌릴 수 없습니다.</p>
+      <div class="kit-alert__actions">
+        <button class="kit-alert__btn" type="button" data-close="cancel">취소</button>
+        <button class="kit-alert__btn kit-alert__btn--primary" type="button" data-close="delete">계정 삭제</button>
+      </div>
+    </div>
+  </dialog>
+</div>`,
+  css: `${dialogCss('kit-alert', '#b42318', '#8f1b12')}
+.kit-alert__title svg { color: #b42318; }
+.kit-alert__result { margin: 12px 0 0; }`,
+  js: dialogJs('kit-alert', { result: `// 실제 사이트에서는 'delete'일 때 삭제를 요청한다.
+    root.querySelector('.kit-alert__result').textContent =
+      dialog.returnValue === 'delete' ? '삭제를 선택했습니다.' : '취소했습니다.';` })
+},
+{
+  id: 'confirm-dialog', en: 'Confirm dialog', ko: '확인', group: '공통 레이어', height: 400,
+  desc: '진행하기 전에 사용자의 뜻을 한 번 묻습니다. 버튼에는 "예" 대신 "주문하기"처럼 실제로 일어날 일을 적습니다.',
+  use: '주문 확정, 신청서 제출, 로그아웃',
+  tags: '확인창 컨펌 팝업 모달 popup modal',
+  html: `<div class="kit-confirm">
+  <button class="kit-confirm__btn kit-confirm__btn--primary kit-confirm__open" type="button">주문하기</button>
+  <p class="kit-confirm__result" role="status"></p>
+  <dialog class="kit-confirm__dialog" aria-labelledby="kit-confirm-title" aria-describedby="kit-confirm-text">
+    <div class="kit-confirm__body">
+      <h2 class="kit-confirm__title" id="kit-confirm-title">이대로 주문할까요?</h2>
+      <p class="kit-confirm__text" id="kit-confirm-text">상품 2개, 모두 38,000원입니다. 등록된 카드로 결제합니다.</p>
+      <div class="kit-confirm__actions">
+        <button class="kit-confirm__btn" type="button" data-close="cancel">돌아가기</button>
+        <button class="kit-confirm__btn kit-confirm__btn--primary" type="button" data-close="ok">주문하기</button>
+      </div>
+    </div>
+  </dialog>
+</div>`,
+  css: `${dialogCss('kit-confirm')}
+.kit-confirm__result { margin: 12px 0 0; }`,
+  js: dialogJs('kit-confirm', { dismiss: true, result: `// 실제 사이트에서는 'ok'일 때 다음 처리를 한다.
+    root.querySelector('.kit-confirm__result').textContent =
+      dialog.returnValue === 'ok' ? '주문하기를 선택했습니다.' : '주문하지 않았습니다.';` })
+},
+{
+  id: 'notice-dialog', en: 'Notice dialog', ko: '알림', group: '공통 레이어', height: 400,
+  desc: '사용자가 반드시 읽어야 할 사실을 알리며 선택지는 하나뿐입니다. 놓쳐도 괜찮은 내용이라면 화면을 막지 않는 토스트를 씁니다.',
+  use: '점검 안내, 이용 시간 제한',
+  tags: '알림창 안내 공지 팝업 모달 alert popup modal',
+  html: `<div class="kit-notice">
+  <button class="kit-notice__btn kit-notice__open" type="button">점검 안내 보기</button>
+  <dialog class="kit-notice__dialog" aria-labelledby="kit-notice-title" aria-describedby="kit-notice-text">
+    <div class="kit-notice__body">
+      <h2 class="kit-notice__title" id="kit-notice-title">${icon('info', 24)}오늘 밤 서비스를 점검합니다</h2>
+      <p class="kit-notice__text" id="kit-notice-text">밤 11시부터 새벽 1시까지 주문과 결제를 할 수 없습니다.</p>
+      <div class="kit-notice__actions">
+        <button class="kit-notice__btn kit-notice__btn--primary" type="button" data-close>알겠습니다</button>
+      </div>
+    </div>
+  </dialog>
+</div>`,
+  css: `${dialogCss('kit-notice')}
+.kit-notice__title svg { color: #1d4f91; }`,
+  js: dialogJs('kit-notice', { dismiss: true })
+},
+{
+  id: 'toast', en: 'Toast', ko: '토스트', group: '공통 레이어', height: 380,
+  desc: '동작의 결과를 잠깐 보여 주고 스스로 사라집니다. 마우스를 올리거나 초점을 두면 사라지지 않고, 여러 개가 생기면 차례로 쌓입니다.',
+  use: '저장 완료, 전송 실패',
+  tags: '알림 메시지 message',
+  html: `<div class="kit-toast">
+  <button class="kit-toast__btn" type="button" data-toast="ok" data-message="변경한 내용을 저장했습니다.">저장 성공</button>
+  <button class="kit-toast__btn" type="button" data-toast="bad" data-message="저장하지 못했습니다. 연결을 확인하세요.">저장 실패</button>
+  <div class="kit-toast__stack" role="status"></div>
+  <template data-kind="ok"><div class="kit-toast__item kit-toast__item--ok">${icon('circle-check')}<p></p><button type="button" aria-label="닫기">${icon('x')}</button></div></template>
+  <template data-kind="bad"><div class="kit-toast__item kit-toast__item--bad">${icon('circle-alert')}<p></p><button type="button" aria-label="닫기">${icon('x')}</button></div></template>
+</div>`,
+  css: `${baseCss('kit-toast')}
+${btnCss('kit-toast')}
+.kit-toast__stack { position: fixed; z-index: 1000; right: 16px; bottom: 16px; display: grid; gap: 8px; width: min(340px, calc(100% - 32px)); }
+.kit-toast__item { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border: 1px solid #8c8c8c; border-radius: 4px; background: #fff; color: #161616; box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+.kit-toast__item--ok > svg { color: #1b6b3a; }
+.kit-toast__item--bad > svg { color: #b42318; }
+.kit-toast__item p { flex: 1; margin: 0; font-size: 15px; line-height: 1.5; }
+.kit-toast__item button { display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }`,
+  js: `document.querySelectorAll('.kit-toast').forEach(function (root) {
+  var stack = root.querySelector('.kit-toast__stack');
+
+  function show(kind, message) {
+    var template = root.querySelector('template[data-kind="' + kind + '"]');
+    var item = template.content.firstElementChild.cloneNode(true);
+    var timer;
+    function start() { clearTimeout(timer); timer = setTimeout(function () { item.remove(); }, 5000); }
+    function stop() { clearTimeout(timer); }
+
+    item.querySelector('p').textContent = message;
+    item.querySelector('button').addEventListener('click', function () { stop(); item.remove(); });
+    item.addEventListener('mouseenter', stop);
+    item.addEventListener('mouseleave', start);
+    item.addEventListener('focusin', stop);
+    item.addEventListener('focusout', start);
+    stack.append(item);
+    start();
+  }
+
+  root.querySelectorAll('[data-toast]').forEach(function (button) {
+    button.addEventListener('click', function () { show(button.dataset.toast, button.dataset.message); });
+  });
+});`
+},
+{
+  id: 'snackbar', en: 'Snackbar', ko: '스낵바', group: '공통 레이어', height: 360,
+  desc: '화면 아래에 결과를 알리면서 관련 동작을 하나 함께 보여 줍니다. 한 번에 하나만 나타나며, 실행 취소에 특히 알맞습니다.',
+  use: '삭제 후 되돌리기, 보관 취소',
+  tags: '알림 메시지 실행 취소 undo',
+  html: `<div class="kit-snack">
+  <ul>
+    <li>장보기 목록<button type="button" aria-label="장보기 목록 삭제">${icon('trash-2')}</button></li>
+    <li>여행 준비물<button type="button" aria-label="여행 준비물 삭제">${icon('trash-2')}</button></li>
+    <li>읽을 책<button type="button" aria-label="읽을 책 삭제">${icon('trash-2')}</button></li>
+  </ul>
+  <div class="kit-snack__live" role="status">
+    <div class="kit-snack__bar" hidden><span></span><button type="button">실행 취소</button></div>
+  </div>
+</div>`,
+  css: `${baseCss('kit-snack')}
+.kit-snack { max-width: 400px; color: #161616; }
+.kit-snack ul { margin: 0; padding: 0; list-style: none; }
+.kit-snack li { display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-bottom: 1px solid #dcdcdc; }
+.kit-snack button { margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.kit-snack li button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; }
+.kit-snack__live { position: fixed; z-index: 1000; right: 16px; bottom: 16px; left: 16px; display: flex; justify-content: center; pointer-events: none; }
+.kit-snack__bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; max-width: 440px; min-height: 48px; padding: 4px 6px 4px 16px; border-radius: 4px; background: #262626; color: #fff; font-size: 15px; pointer-events: auto; }
+.kit-snack__bar button { flex: none; min-height: 40px; padding: 0 10px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.kit-snack__bar :focus-visible { outline-color: #fff; outline-offset: -2px; }`,
+  js: `document.querySelectorAll('.kit-snack').forEach(function (root) {
+  var bar = root.querySelector('.kit-snack__bar');
+  var undo = bar.querySelector('button');
+  var removed = null;
+  var timer;
+
+  function close() {
+    clearTimeout(timer);
+    bar.hidden = true;
+    if (removed) removed.remove(); // 되돌릴 시간이 지나면 실제로 지운다.
+    removed = null;
+  }
+
+  root.querySelectorAll('li button').forEach(function (button) {
+    button.addEventListener('click', function () {
+      close();
+      removed = button.closest('li');
+      removed.hidden = true;
+      bar.querySelector('span').textContent = '"' + removed.textContent.trim() + '"을(를) 삭제했습니다.';
+      bar.hidden = false;
+      timer = setTimeout(close, 6000);
+    });
+  });
+  undo.addEventListener('click', function () {
+    var restored = removed;
+    restored.hidden = false;
+    removed = null;
+    close();
+    restored.querySelector('button').focus();
+  });
+});`
+},
+{
+  id: 'bottom-sheet', en: 'Bottom sheet', ko: '바텀 시트', group: '공통 레이어', height: 480,
+  desc: '화면 아래에 붙어 열리는 창입니다. 손가락이 닿기 쉬운 위치라 모바일에서 선택지나 추가 정보를 보여 줄 때 알맞습니다.',
+  use: '공유 방법 선택, 모바일 필터',
+  tags: '하단 시트 팝업 모달 popup modal',
+  html: `<div class="kit-sheet">
+  <button class="kit-sheet__btn kit-sheet__open" type="button">${icon('share-2')}공유하기</button>
+  <dialog class="kit-sheet__dialog" aria-labelledby="kit-sheet-title">
+    <div class="kit-sheet__body">
+      <header><h2 class="kit-sheet__title" id="kit-sheet-title">공유하기</h2><button class="kit-sheet__close" type="button" data-close aria-label="닫기">${icon('x')}</button></header>
+      <button class="kit-sheet__item" type="button" data-close="link">${icon('link')}링크 복사</button>
+      <button class="kit-sheet__item" type="button" data-close="mail">${icon('mail')}이메일로 보내기</button>
+      <button class="kit-sheet__item" type="button" data-close="message">${icon('message-circle')}메시지로 보내기</button>
+    </div>
+  </dialog>
+</div>`,
+  css: `${dialogCss('kit-sheet')}
+.kit-sheet__dialog { width: 100%; max-width: 560px; max-height: 80%; margin: auto auto 0; border-width: 1px 0 0; border-radius: 8px 8px 0 0; }
+.kit-sheet__body { padding: 12px 0 max(12px, env(safe-area-inset-bottom)); }
+.kit-sheet header { display: flex; justify-content: space-between; align-items: center; padding: 0 12px 8px 20px; }
+.kit-sheet__title { margin: 0; }
+.kit-sheet__close { display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.kit-sheet__item { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; margin: 0; padding: 0 20px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.kit-sheet__item:hover { background: #f1f1f1; }
+.kit-sheet__dialog :focus-visible { outline-offset: -2px; }`,
+  js: dialogJs('kit-sheet', { dismiss: true })
+},
+{
+  id: 'drawer', en: 'Drawer', ko: '드로어', group: '공통 레이어', height: 480,
+  desc: '화면 옆에 붙어 열리는 창입니다. 세로로 긴 내용을 담기 좋아, 원래 화면을 떠나지 않고 자세한 정보나 설정을 다룰 수 있습니다.',
+  use: '장바구니, 상세 필터, 항목 편집',
+  tags: '슬라이드오버 사이드 패널 서랍 팝업 slideover panel',
+  html: `<div class="kit-drawer">
+  <button class="kit-drawer__btn kit-drawer__open" type="button">장바구니 보기</button>
+  <dialog class="kit-drawer__dialog" aria-labelledby="kit-drawer-title">
+    <div class="kit-drawer__body">
+      <header><h2 class="kit-drawer__title" id="kit-drawer-title">장바구니</h2><button class="kit-drawer__close" type="button" data-close aria-label="닫기">${icon('x')}</button></header>
+      <ul><li><span>무쇠 냄비 22cm</span><span>89,000원</span></li><li><span>나무 주걱</span><span>7,000원</span></li></ul>
+      <footer><p><strong>합계</strong><strong>96,000원</strong></p><button class="kit-drawer__btn kit-drawer__btn--primary" type="button" data-close="order">주문하기</button></footer>
+    </div>
+  </dialog>
+</div>`,
+  css: `${dialogCss('kit-drawer')}
+.kit-drawer__dialog { width: min(360px, 88%); height: 100%; max-height: none; margin: 0 0 0 auto; border-width: 0 0 0 1px; border-radius: 0; }
+.kit-drawer__body { display: flex; flex-direction: column; height: 100%; padding: 0; }
+.kit-drawer header { display: flex; justify-content: space-between; align-items: center; padding: 12px 12px 12px 20px; border-bottom: 1px solid #dcdcdc; }
+.kit-drawer__title { margin: 0; }
+.kit-drawer__close { display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.kit-drawer ul { flex: 1; margin: 0; padding: 8px 20px; overflow-y: auto; list-style: none; }
+.kit-drawer li, .kit-drawer footer p { display: flex; justify-content: space-between; margin: 0; padding: 12px 0; }
+.kit-drawer footer { padding: 4px 20px 20px; border-top: 1px solid #dcdcdc; }
+.kit-drawer footer button { width: 100%; }`,
+  js: dialogJs('kit-drawer', { dismiss: true })
+},
+{
+  id: 'banner', en: 'Banner', ko: '배너', group: '공통 레이어', height: 280,
+  desc: '페이지 맨 위에 사이트 전체에 해당하는 소식을 알립니다. 사용자가 닫을 때까지 남지만 다른 조작을 막지는 않습니다.',
+  use: '배송 지연, 서비스 장애, 정책 변경',
+  tags: '띠 공지 알림 notice',
+  html: `<div class="kit-banner" role="region" aria-label="공지">
+  ${icon('triangle-alert')}
+  <p>폭설로 강원 지역 배송이 하루 늦어지고 있습니다. <a href="#">지역별 상황 보기</a></p>
+  <button type="button" aria-label="공지 닫기">${icon('x')}</button>
+</div>`,
+  css: `${baseCss('kit-banner')}
+.kit-banner { display: flex; align-items: flex-start; gap: 12px; padding: 10px 10px 10px 16px; border: 1px solid #d9b25f; background: #fbf0d9; color: #161616; }
+.kit-banner[hidden] { display: none; }
+.kit-banner > svg { margin-top: 8px; color: #7a4d00; }
+.kit-banner p { flex: 1; margin: 0; padding: 6px 0; font-size: 15px; line-height: 1.6; }
+.kit-banner a { color: inherit; text-underline-offset: 3px; }
+.kit-banner button { display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }`,
+  js: `document.querySelectorAll('.kit-banner').forEach(function (banner) {
+  banner.querySelector('button').addEventListener('click', function () {
+    banner.hidden = true;
+    // 다시 보이지 않게 하려면 닫은 사실을 localStorage 등에 저장한다.
+  });
+});`
+},
+{
+  id: 'inline-alert', en: 'Inline alert', ko: '인라인 알림', group: '공통 레이어', height: 400,
+  desc: '문제가 생긴 자리 바로 옆에 원인과 해결 방법을 보여 줍니다. 화면을 가리지 않고, 상황이 해결될 때까지 남아 있습니다.',
+  use: '결제 오류, 권한 안내, 저장 공간 부족',
+  tags: '알림 오류 메시지 에러 error',
+  html: `<div class="kit-inline kit-inline--info">${icon('info')}<div><strong>읽기 전용 문서입니다</strong><p>편집하려면 소유자에게 권한을 요청하세요.</p></div></div>
+<div class="kit-inline kit-inline--ok">${icon('circle-check')}<div><strong>본인 확인을 마쳤습니다</strong><p>이제 결제 정보를 입력할 수 있습니다.</p></div></div>
+<div class="kit-inline kit-inline--bad" role="alert">${icon('circle-alert')}<div><strong>카드가 승인되지 않았습니다</strong><p>유효 기간을 확인하거나 다른 카드를 사용하세요.</p></div></div>`,
+  css: `.kit-inline, .kit-inline * { box-sizing: border-box; }
+.kit-inline { word-break: keep-all; display: flex; gap: 12px; width: 100%; max-width: 520px; margin-bottom: 12px; padding: 14px 16px; border: 1px solid; border-radius: 4px; }
+.kit-inline svg { display: block; flex: none; margin-top: 2px; }
+.kit-inline strong { color: #161616; }
+.kit-inline p { margin: 2px 0 0; font-size: 15px; line-height: 1.6; color: #333; }
+.kit-inline--info { border-color: #9db5d3; background: #eef3f9; color: #1d4f91; }
+.kit-inline--ok { border-color: #9cc5aa; background: #edf6f0; color: #1b6b3a; }
+.kit-inline--bad { border-color: #e0a49e; background: #fdf1ef; color: #b42318; }`,
+  js: ''
+},
+{
+  id: 'popover', en: 'Popover', ko: '팝오버', group: '공통 레이어', height: 320,
+  desc: '버튼 가까이에 작은 창을 열어 설명이나 간단한 조작을 담습니다. 툴팁과 달리 눌러서 열고, 안에 링크나 버튼을 넣을 수 있습니다.',
+  use: '요금 설명, 프로필 요약, 빠른 설정',
+  tags: '말풍선 팝업 popup',
+  html: `<div class="kit-pop">
+  배송비 3,000원
+  <button class="kit-pop__button" type="button" aria-expanded="false" aria-label="배송비 설명">${icon('circle-question-mark')}</button>
+  <div class="kit-pop__menu" role="group" aria-label="배송비 설명" hidden>
+    <strong>배송비는 이렇게 정해집니다</strong>
+    <p>50,000원 이상 주문하면 무료입니다. 제주와 섬 지역은 3,000원이 더 붙습니다.</p>
+    <a class="kit-pop__link" href="#">배송 정책 보기</a>
+  </div>
+</div>`,
+  css: `${menuCss('kit-pop')}
+.kit-pop__button { border-color: transparent; vertical-align: middle; }
+.kit-pop__menu { width: min(300px, calc(100vw - 48px)); padding: 16px; color: #161616; }
+.kit-pop__menu p { margin: 6px 0 10px; font-size: 15px; line-height: 1.6; color: #4a4a4a; }
+.kit-pop__link { color: #1d4f91; font-size: 15px; }`,
+  js: menuJs('kit-pop')
+},
+{
+  id: 'fullscreen-layer', en: 'Full-screen layer', ko: '전체 화면 레이어', group: '공통 레이어', height: 480,
+  desc: '화면 전체를 덮어 한 가지 일에만 집중하게 합니다. 계속 이용할 수 없는 상태이거나, 작은 화면에서 여러 단계를 입력할 때 씁니다.',
+  use: '연결 끊김, 로그인 만료, 모바일 글쓰기',
+  tags: '풀스크린 팝업 모달 fullscreen popup modal',
+  html: `<div class="kit-full">
+  <button class="kit-full__btn kit-full__open" type="button">연결 끊김 화면 보기</button>
+  <dialog class="kit-full__dialog" aria-labelledby="kit-full-title" aria-describedby="kit-full-text">
+    <div class="kit-full__body">
+      ${icon('wifi-off', 24)}
+      <h2 class="kit-full__title" id="kit-full-title">인터넷에 연결되지 않았습니다</h2>
+      <p class="kit-full__text" id="kit-full-text">쓰던 글은 이 기기에 저장했습니다. 연결을 확인한 뒤 다시 시도하세요.</p>
+      <div class="kit-full__actions">
+        <button class="kit-full__btn kit-full__btn--primary" type="button" data-close="retry">다시 시도</button>
+      </div>
+    </div>
+  </dialog>
+</div>`,
+  css: `${dialogCss('kit-full')}
+.kit-full__dialog { width: 100%; height: 100%; max-height: none; margin: 0; border: 0; border-radius: 0; }
+.kit-full__body { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: min(440px, 100%); min-height: 100%; margin: 0 auto; }
+.kit-full__title { margin: 16px 0 8px; font-size: 24px; }`,
+  js: dialogJs('kit-full')
+},
+{
+  id: 'loading-overlay', en: 'Loading overlay', ko: '로딩 오버레이', group: '공통 레이어', height: 360,
+  desc: '처리가 끝날 때까지 특정 영역의 조작을 막고 진행 중임을 알립니다. 중복 결제처럼 다시 누르면 안 되는 경우에만 쓰고, 막는 범위를 좁게 잡습니다.',
+  use: '결제 처리, 신청서 제출',
+  tags: '로딩 스피너 화면 막기 spinner dim',
+  html: `<div class="kit-over">
+  <div class="kit-over__content">
+    <h3>결제 금액</h3>
+    <p>38,000원</p>
+    <button class="kit-over__btn kit-over__btn--primary" type="button">결제하기</button>
+  </div>
+  <div class="kit-over__layer" hidden>${icon('loader-circle', 24)}결제를 처리하고 있습니다</div>
+  <p class="kit-over__status" role="status"></p>
+</div>`,
+  css: `${baseCss('kit-over')}
+.kit-over { position: relative; width: 100%; max-width: 360px; border: 1px solid #c4c4c4; border-radius: 4px; background: #fff; color: #161616; }
+.kit-over__content { padding: 24px; }
+.kit-over h3 { margin: 0; font-size: 15px; font-weight: 400; }
+.kit-over__content p { margin: 2px 0 20px; font-size: 24px; font-weight: 700; }
+.kit-over__layer { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: 10px; background: rgba(255, 255, 255, .94); }
+/* 회전은 장식이 아니라 "진행 중"이라는 상태를 나타낸다. */
+.kit-over__layer svg { animation: kit-over-spin 1s linear infinite; }
+@keyframes kit-over-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .kit-over__layer svg { animation: none; } }
+.kit-over__status { position: absolute; top: 100%; margin: 10px 0 0; }
+${btnCss('kit-over')}`,
+  js: `document.querySelectorAll('.kit-over').forEach(function (root) {
+  var content = root.querySelector('.kit-over__content');
+  var layer = root.querySelector('.kit-over__layer');
+  var status = root.querySelector('.kit-over__status');
+  var button = root.querySelector('button');
+
+  function setBusy(busy) {
+    layer.hidden = !busy;
+    content.inert = busy; // 마우스와 키보드 조작을 모두 막는다.
+    root.setAttribute('aria-busy', String(busy));
+  }
+
+  button.addEventListener('click', function () {
+    status.textContent = '';
+    setBusy(true);
+    // 실제 사이트에서는 요청이 끝났을 때 setBusy(false)를 부른다.
+    setTimeout(function () {
+      setBusy(false);
+      status.textContent = '처리가 끝났습니다.';
+      button.focus();
+    }, 2000);
+  });
+});`
+}
+];
+
+/* ── 화면 ── */
+const $ = (id) => document.getElementById(id);
+const FONT_LINK = document.querySelector('link[rel="stylesheet"]').href;
+const TAB_NAMES = { html: 'HTML', css: 'CSS', js: 'JS' };
+let current = null;
+let tab = 'preview';
+
+const setLabel = (button, iconName, text) => { button.innerHTML = icon(iconName, 16) + `<span>${text}</span>`; };
+
+/* 문자열 안의 닫는 태그는 모두 <\/ 로 쓴다. Live Server 같은 개발 서버가 body 닫는 태그를 찾아
+   코드를 끼워 넣으므로, 그대로 쓰면 이 스크립트가 중간에 끊긴다. */
+/* 미리보기와 "전체 복사"가 같은 함수를 쓴다. 미리보기에는 글꼴과 링크 이동 방지만 더한다. */
+function buildDocument(c, preview) {
+  const font = preview ? `<link rel="stylesheet" href="${FONT_LINK.replace(/&/g, '&amp;')}">\n` : '';
+  const family = preview ? '"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif' : '"Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  const guard = preview ? `\n<script>document.addEventListener('click', function (e) { if (e.target.closest('a[href="#"]')) e.preventDefault(); });<\/script>` : '';
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${c.ko}</title>
+${font}<style>
+body { margin: 0; padding: 24px; background: #fff; color: #161616; font: 16px/1.6 ${family}; }
+
+${c.css}
+</style>
+<\/head>
+<body>
+${c.html}${c.js ? `\n<script>\n${c.js}\n<\/script>` : ''}${guard}
+<\/body>
+<\/html>`;
+}
+
+const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const token = (type, s) => `<span class="t-${type}">${escapeHtml(s)}</span>`;
+const SYNTAX = {
+  css: [['com', /\/\*[\s\S]*?\*\//], ['str', /"[^"]*"|'[^']*'/], ['key', /@[\w-]+|[\w-]+(?=\s*:[^{}]*[;}])/], ['num', /#[0-9a-fA-F]{3,8}\b|(?<![\w-])\d*\.?\d+(?:[a-z]+|%)?/]],
+  js: [['com', /\/\/[^\n]*|\/\*[\s\S]*?\*\//], ['str', /"[^"\n]*"|'[^'\n]*'/], ['key', /\b(?:var|function|return|if|else|for|new|true|false|null|typeof)\b/], ['num', /\b\d+(?:\.\d+)?\b/]]
+};
+/* 인라인 스크립트에 주석 시작 기호와 script 태그가 함께 있으면 파서가 끝을 놓치므로 <\! 로 쓴다. */
+function highlight(code, lang) {
+  if (lang === 'html') {
+    return code.split(/(<\!--[\s\S]*?-->|<[^>]+>)/).map((part) => {
+      if (part.startsWith('<\!--')) return token('com', part);
+      if (!part.startsWith('<')) return escapeHtml(part);
+      return part.split(/(^<\/?[\w-]+|"[^"]*"|\/?>$)/).map((s) =>
+        s.startsWith('"') ? token('str', s) : /^<|>$/.test(s) ? token('key', s) : escapeHtml(s)).join('');
+    }).join('');
+  }
+  const rules = SYNTAX[lang];
+  const all = new RegExp(rules.map(([, r]) => `(${r.source})`).join('|'), 'g');
+  let out = '', last = 0;
+  for (const m of code.matchAll(all)) {
+    out += escapeHtml(code.slice(last, m.index)) + token(rules[m.slice(1).findIndex((g) => g !== undefined)][0], m[0]);
+    last = m.index + m[0].length;
+  }
+  return out + escapeHtml(code.slice(last));
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement('textarea');
+    const focused = document.activeElement;
+    area.value = text;
+    area.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.append(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { /* 아래에서 실패로 알린다. */ }
+    area.remove();
+    if (focused) focused.focus();
+    return ok;
+  }
+}
+const timers = new Map();
+async function copyWith(button, text, restore) {
+  const ok = await copyText(text);
+  setLabel(button, ok ? 'check' : 'circle-alert', ok ? '복사됨' : '복사 실패');
+  $('live').textContent = ok ? '복사했습니다.' : '복사하지 못했습니다. 코드를 직접 선택해 복사하세요.';
+  clearTimeout(timers.get(button));
+  timers.set(button, setTimeout(() => { restore(); $('live').textContent = ''; }, 1600));
+}
+
+/* 검색어 비교용 변환. 띄어쓰기·하이픈·대소문자를 무시하고, 한글은 자모로 풀어
+   "버ㅌ", "벝"처럼 아직 조합 중인 글자로도 "버튼"을 찾게 한다. */
+const INITIALS = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
+const VOWELS = 'ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅗㅏ ㅗㅐ ㅗㅣ ㅛ ㅜ ㅜㅓ ㅜㅔ ㅜㅣ ㅠ ㅡ ㅡㅣ ㅣ'.split(' ');
+const FINALS = ' ㄱ ㄲ ㄱㅅ ㄴ ㄴㅈ ㄴㅎ ㄷ ㄹ ㄹㄱ ㄹㅁ ㄹㅂ ㄹㅅ ㄹㅌ ㄹㅍ ㄹㅎ ㅁ ㅂ ㅂㅅ ㅅ ㅆ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ'.split(' ');
+const clean = (s) => s.normalize('NFC').toLowerCase().replace(/ö/g, 'o').replace(/[\s\-_,]+/g, '');
+const eachSyllable = (s, fn) => s.replace(/[가-힣]/g, (ch) => fn(ch.charCodeAt(0) - 0xac00));
+const toJamo = (s) => eachSyllable(s, (n) => INITIALS[Math.floor(n / 588)] + VOWELS[Math.floor(n / 28) % 21] + FINALS[n % 28]);
+const toInitials = (s) => eachSyllable(s, (n) => INITIALS[Math.floor(n / 588)]);
+function matches(c, text) {
+  const query = clean(text);
+  // 낱말 경계를 넘어 우연히 이어진 글자는 찾지 않도록 이름과 용도를 따로 비교한다.
+  const words = [c.ko, c.en, ...c.use.split(','), ...c.tags.split(' '), c.tags].map(clean);
+  if (/^[ㄱ-ㅎ]+$/.test(query)) return toInitials(clean(c.ko)).includes(query);
+  return words.some((word) => toJamo(word).includes(toJamo(query)));
+}
+
+function renderList() {
+  const query = $('search').value;
+  $('searchClear').hidden = !query;
+  const match = (c) => !clean(query) || matches(c, query);
+  const html = GROUPS.map((group) => {
+    const items = COMPONENTS.filter((c) => c.group === group && match(c));
+    if (!items.length) return '';
+    return `<h2>${group}<span>${items.length}</span></h2><ul>${items.map((c) =>
+      `<li><a href="#${c.id}"${c === current ? ' aria-current="page"' : ''}>${c.ko}<span lang="en">${c.en}</span></a></li>`).join('')}</ul>`;
+  }).join('');
+  $('list').innerHTML = html || '<p class="list__empty">일치하는 컴포넌트가 없습니다. 이름이나 용도를 짧게 입력해 보세요. 예: 버튼, 팝업, 날짜</p>';
+}
+
+const resetCopy = () => setLabel($('copy'), 'copy', `${TAB_NAMES[tab] || ''} 복사`);
+const resetCopyAll = () => setLabel($('copyAll'), 'file-code', '전체 HTML 복사');
+
+function showTab(next) {
+  tab = next;
+  const preview = tab === 'preview';
+  document.querySelectorAll('#tabs button').forEach((b) => {
+    const on = b.dataset.tab === tab;
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+  $('panel-preview').hidden = !preview;
+  $('panel-code').hidden = preview;
+  $('narrow').hidden = $('reset').hidden = !preview;
+  $('copy').hidden = preview;
+  if (!preview) {
+    $('panel-code').setAttribute('aria-labelledby', 'tab-' + tab);
+    $('code').innerHTML = highlight(current[tab], tab);
+    $('panel-code').scrollTop = 0;
+    resetCopy();
+  }
+  $('note').textContent = {
+    preview: current.js ? '' : '이 컴포넌트는 JS 없이 동작합니다.',
+    html: '아이콘은 Lucide SVG로 코드에 들어 있습니다.',
+    css: '글꼴은 붙여 넣은 사이트의 글꼴을 그대로 따릅니다.',
+    js: 'HTML보다 뒤, <\/body> 바로 앞의 <script> 안에 붙여 넣으세요.'
+  }[tab];
+}
+
+function loadPreview() {
+  // 주소 기록이 쌓이지 않도록 iframe을 새로 만들어 바꾼다.
+  const frame = $('frame').cloneNode(false);
+  frame.style.height = (current.height || 360) + 'px';
+  frame.srcdoc = buildDocument(current, true);
+  $('frame').replaceWith(frame);
+}
+
+function showComponent(moveFocus) {
+  current = COMPONENTS.find((c) => c.id === location.hash.slice(1)) || COMPONENTS[0];
+  document.title = `${current.ko} - UI 키트 플레이그라운드`;
+  $('name').textContent = current.ko;
+  $('en').textContent = current.en;
+  $('desc').textContent = current.desc;
+  $('use').textContent = current.use;
+  $('tab-js').hidden = !current.js;
+  document.querySelectorAll('#list a').forEach((a) => {
+    if (a.hash === '#' + current.id) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  resetCopyAll();
+  loadPreview();
+  showTab('preview');
+  setMenu(false);
+  if (moveFocus) {
+    $('main').scrollTop = 0;
+    $('name').focus();
+  }
+}
+
+function setMenu(open) {
+  $('side').classList.toggle('is-open', open);
+  $('menu').setAttribute('aria-expanded', String(open));
+  setLabel($('menu'), open ? 'x' : 'menu', '목록');
+}
+
+$('searchIcon').innerHTML = icon('search');
+$('searchClear').innerHTML = icon('x', 16);
+setLabel($('narrow'), 'smartphone', '모바일 너비');
+setLabel($('reset'), 'rotate-ccw', '처음 상태로');
+
+$('search').addEventListener('input', renderList);
+$('searchClear').addEventListener('click', () => {
+  $('search').value = '';
+  renderList();
+  $('search').focus();
+});
+$('menu').addEventListener('click', () => setMenu(!$('side').classList.contains('is-open')));
+$('tabs').addEventListener('click', (e) => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); });
+$('tabs').addEventListener('keydown', (e) => {
+  const tabs = [...document.querySelectorAll('#tabs button:not([hidden])')];
+  const index = tabs.indexOf(e.target);
+  const next = { ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  showTab(tabs[next].dataset.tab);
+  tabs[next].focus();
+});
+$('narrow').addEventListener('click', () => {
+  const on = $('panel-preview').classList.toggle('is-narrow');
+  $('narrow').setAttribute('aria-pressed', String(on));
+});
+$('reset').addEventListener('click', loadPreview);
+$('copy').addEventListener('click', () => copyWith($('copy'), current[tab], resetCopy));
+$('copyAll').addEventListener('click', () => copyWith($('copyAll'), buildDocument(current, false), resetCopyAll));
+window.addEventListener('hashchange', () => showComponent(true));
+
+renderList();
+showComponent(false);
+// 주소로 바로 들어왔을 때 선택된 항목이 목록에 보이게 한다.
+const selected = document.querySelector('#list [aria-current]');
+$('list').scrollTop = Math.max(0, selected.offsetTop - $('list').offsetTop - $('list').clientHeight / 2);
+</script>
+</body>
+</html>

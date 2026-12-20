@@ -6,13 +6,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 [CareerFoundry UI 용어집](https://careerfoundry.com/en/blog/ui-design/ui-element-glossary/)의 32가지 UI 요소와 공통 레이어 컴포넌트를 미리 보고, HTML/CSS/JS 소스를 복사해 다른 사이트에 붙여 넣을 수 있게 하는 한국어 컴포넌트 페이지.
 
-**현재 상태**: 구현 파일은 아직 없고 `docs/resources/`의 참고용 HTML만 있다. 아래 "요구사항"은 확정된 내용이고, "설계 방침"은 참고 자료를 분석해 정한 초기 방향이므로 구현하면서 바뀌면 이 문서도 고친다.
+**현재 상태**: 구현은 루트의 `ui-kit-playground.html` 한 파일이다(빌드 없음). 컴포넌트는 `COMPONENTS` 배열에, Lucide 아이콘 경로는 `ICONS`에 추가한다. `docs/resources/`는 참고용 HTML이다. 아래 "요구사항"은 확정된 내용이고, "설계 방침"은 참고 자료를 분석해 정한 초기 방향이므로 구현하면서 바뀌면 이 문서도 고친다.
 
 ## 명령어
 
 빌드, 린트, 테스트 도구와 `package.json`이 없다. 참고 HTML은 모두 단독 실행 파일이라 바로 열면 된다.
 
 ```bash
+open ui-kit-playground.html                    # 구현 페이지 열기
 open docs/resources/component-portfolio.html   # 브라우저로 직접 열기
 python3 -m http.server 8000                    # 로컬 서버로 확인 (프로젝트 루트에서)
 ```
@@ -29,7 +30,7 @@ python3 -m http.server 8000                    # 로컬 서버로 확인 (프로
 - **데이터와 화면 분리**: 컴포넌트는 `{ 식별자, 영문명, 한글명, 분류, 설명, html, css, js }` 데이터로 두고, 렌더러 하나가 목록, 상세, 탭을 그린다. 컴포넌트 추가가 데이터 추가로 끝나야 한다.
 - **소스는 하나만**: 미리보기, 코드 탭, 복사가 모두 같은 `html`/`css`/`js` 문자열을 쓴다. 미리보기용 코드를 따로 두면 화면과 복사 결과가 어긋난다.
 - **미리보기는 iframe `srcdoc`으로 격리**: 컴포넌트끼리 클래스명, id, 전역 변수가 충돌하지 않고, 모달이나 토스트의 `position: fixed`도 미리보기 안에 머문다. `srcdoc`은 속성 문자열이 아니라 프로퍼티로 할당한다.
-- **JS 문자열 안의 `</script>`**: 인라인 스크립트에 그대로 쓰면 바깥 스크립트가 끊기므로 `<\/script>`로 쓴다.
+- **JS 문자열 안의 `</script>`**: 인라인 스크립트에 그대로 쓰면 바깥 스크립트가 끊기므로 `<\/script>`로 쓴다. `</body>`, `</head>`, `</html>`도 `<\/body>`처럼 쓴다. VS Code Live Server가 `</body>`를 찾아 코드를 끼워 넣기 때문에 파일 전체에 한 번만 있어야 한다. 확인은 `file://`뿐 아니라 Live Server로도 한다.
 - **복사 실패 대비**: `navigator.clipboard`가 막힌 환경을 위해 `execCommand('copy')` 대체 경로를 둔다.
 
 ## 참고 자료 (`docs/resources/`)
